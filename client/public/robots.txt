@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://forbes50.com/sitemap.xml

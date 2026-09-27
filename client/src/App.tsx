@@ -1,42 +1,32 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import AdminPage from "./pages/Admin";
+import { ArticlePage, CategoryPage, ProfilePage, RankingPage, UtilityPage } from "./pages/EditorialPages";
+
+const categories = ["business", "finance", "markets", "technology", "entrepreneurship", "startups", "leadership", "innovation", "investing", "companies", "culture", "lists", "opinion", "interviews"];
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
-  return (
-    <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
-      <Route component={NotFound} />
-    </Switch>
-  );
+  return <Switch>
+    <Route path="/" component={Home} />
+    <Route path="/article/:slug" component={ArticlePage} />
+    <Route path="/rankings" component={RankingPage} />
+    <Route path="/people/:slug" component={() => <ProfilePage type="person" />} />
+    <Route path="/companies/:slug" component={() => <ProfilePage type="company" />} />
+    <Route path="/account" component={() => <UtilityPage eyebrow="Your account" title="Your reading life, in one place." description="Save stories, manage newsletters and follow the ideas shaping the world." kind="account" />} />
+    <Route path="/login" component={() => <UtilityPage eyebrow="Account access" title="Welcome back." description="Sign in is ready for the connected FORBES50 account system." kind="account" />} />
+    <Route path="/register" component={() => <UtilityPage eyebrow="Account access" title="Create your FORBES50 account." description="Build a private reading list and receive the stories that matter to you." kind="account" />} />
+    <Route path="/subscription" component={() => <UtilityPage eyebrow="Membership" title="A sharper view of what comes next." description="Subscription architecture is ready for a future paid edition. No payment processing is enabled in this development build." kind="subscription" />} />
+    <Route path="/admin" component={AdminPage} />
+    {categories.map((category) => <Route key={category} path={`/${category}`} component={CategoryPage} />)}
+    <Route path="/404" component={() => <UtilityPage eyebrow="404" title="This story doesn't exist." description="The page you are looking for may have moved, or it may not have been published yet." />} />
+    <Route component={() => <UtilityPage eyebrow="404" title="This story doesn't exist." description="The page you are looking for may have moved, or it may not have been published yet." />} />
+  </Switch>;
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
-function App() {
-  return (
-    <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
-      </ThemeProvider>
-    </ErrorBoundary>
-  );
+export default function App() {
+  return <ErrorBoundary><ThemeProvider defaultTheme="light"><TooltipProvider><Toaster /><Router /></TooltipProvider></ThemeProvider></ErrorBoundary>;
 }
-
-export default App;
