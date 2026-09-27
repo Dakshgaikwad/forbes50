@@ -1,6 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
 import * as db from "./db";
 import { ENV } from "./_core/env";
+import bootstrapManifest from "./data/forbes-homepage-bootstrap.json";
 
 const OFFICIAL_FORBES_FEEDS = [
   "https://www.forbes.com/business/feed/",
@@ -36,6 +37,7 @@ type FeedArticle = {
 };
 
 type IngestionResult = {
+  bootstrapStories: number;
   imported: number;
   updated: number;
   skipped: number;
@@ -43,6 +45,9 @@ type IngestionResult = {
   authors: number;
   images: number;
   errors: Array<{ sourceId?: string; message: string }>;
+  storiesWithoutOfficialUrl: number;
+  storiesWithoutOfficialImage: number;
+  tattooExcluded: number;
 };
 
 const asArray = <T>(value: T | T[] | undefined): T[] => value === undefined ? [] : Array.isArray(value) ? value : [value];
@@ -59,6 +64,14 @@ const slugify = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]
 const text = scalar;
 const parseDate = (value?: string) => value ? new Date(value) : undefined;
 const parseBoolean = (value: unknown) => value === true || value === "true" || value === "1" || value === 1;
+const normalizeTitle = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+const isTattooStory = (article: FeedArticle) => /\btattoo(?:s|ed|ing)?\b/i.test(`${article.title ?? ""} ${article.category ?? ""} ${(article.tags ?? []).join(" ")}`);
+
+type BootstrapStory = FeedArticle & { section?: string; publishedDate?: string };
+
+function readBootstrap(): BootstrapStory[] {
+  return bootstrapManifest as BootstrapStory[];
+}
 
 function normalizeJson(payload: unknown): FeedArticle[] {
   const root = payload as Record<string, unknown>;
@@ -121,7 +134,10 @@ async function readFeed(url: string): Promise<FeedArticle[]> {
 }
 
 export async function ingestAuthorizedFeed(): Promise<IngestionResult> {
-  const result: IngestionResult = { imported: 0, updated: 0, skipped: 0, failed: 0, authors: 0, images: 0, errors: [] };
+  const result: IngestionResult = { bootstrapStories: 0, imported: 0, updated: 0, skipped: 0, failed: 0, authors: 0, images: 0, errors: [], storiesWithoutOfficialUrl: 0, storiesWithoutOfficialImage: 0, tattooExcluded: 0 };
+  const bootstrap = readBootstrap();
+  result.bootstrapStories = bootstrap.length;
+  const feedArticles: FeedArticle[] = [];
   for (const url of feedUrls()) {
     let incoming: FeedArticle[];
     try {
@@ -131,8 +147,25 @@ export async function ingestAuthorizedFeed(): Promise<IngestionResult> {
       result.errors.push({ message: error instanceof Error ? error.message : "Official Forbes feed could not be read" });
       continue;
     }
-    for (const article of incoming) {
+    feedArticles.push(...incoming);
+  }
+  const targets = bootstrap.map(item => {
+    const title = normalizeTitle(item.title ?? "");
+    const match = feedArticles.find(feed => {
+      const officialTitle = normalizeTitle(feed.title ?? "");
+      return officialTitle === title || (title.length > 30 && (officialTitle.includes(title) || title.includes(officialTitle)));
+    });
+    return { ...item, ...(match ?? {}), title: item.title, author: match?.author ?? item.author, dek: match?.dek ?? item.dek, category: match?.category ?? item.category, sourceId: match?.sourceId, sourceUrl: match?.sourceUrl, canonicalUrl: match?.canonicalUrl, heroImageUrl: match?.heroImageUrl, publishAt: match?.publishAt ?? item.publishedDate };
+  });
+  for (const article of targets) {
       try {
+        if (isTattooStory(article)) {
+          result.tattooExcluded += 1;
+          result.skipped += 1;
+          continue;
+        }
+        if (!article.sourceUrl && !article.canonicalUrl) result.storiesWithoutOfficialUrl += 1;
+        if (!article.heroImageUrl) result.storiesWithoutOfficialImage += 1;
         if (!article.sourceId || !article.title || (!article.published && !article.availableForSyndication)) {
           result.skipped += 1;
           continue;
@@ -176,7 +209,6 @@ export async function ingestAuthorizedFeed(): Promise<IngestionResult> {
         result.failed += 1;
         result.errors.push({ sourceId: article.sourceId, message: error instanceof Error ? error.message : "Unknown ingestion error" });
       }
-    }
   }
   return result;
 }

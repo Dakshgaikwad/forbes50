@@ -64,6 +64,8 @@ The homepage, search, article, category, and profile story paths now read publis
 
 Authorized editors can trigger `editorial.syncForbesContent` from the protected CMS action labeled `Sync Forbes Content`. The result reports imported, updated, skipped, failed, and per-item error counts.
 
+The attached homepage extraction is preserved in `server/data/forbes-homepage-bootstrap.json`. The sync action matches those records only against official Forbes feed metadata; unresolved records remain skipped with missing URL/image counts and are never assigned guessed links or images.
+
 Default public Forbes feeds:
 
 - `https://www.forbes.com/business/feed/`
