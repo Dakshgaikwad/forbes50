@@ -18,8 +18,9 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import ForbesShell from "@/components/ForbesShell";
-import { adminNav, IMAGES, stories } from "@/lib/content";
+import { adminNav } from "@/lib/content";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { trpc } from "@/lib/trpc";
 
 const iconMap: Record<
   string,
@@ -38,8 +39,20 @@ const iconMap: Record<
   settings: Settings,
 };
 
+type AdminStory = { id: string; title: string; author: string; time: string; category: string; image: string };
+
 export default function AdminPage() {
   const { user, loading } = useAuth();
+  const latestQuery = trpc.editorial.latest.useQuery();
+  const syncMutation = trpc.editorial.syncForbesContent.useMutation();
+  const stories = (latestQuery.data ?? []).map(({ article, author, category, heroMedia }) => ({
+    id: String(article.id),
+    title: article.title,
+    author: author?.name ?? "",
+    time: article.publishAt?.toLocaleDateString("en-US") ?? "",
+    category: category?.name ?? "",
+    image: heroMedia?.url ?? "",
+  }));
   const [active, setActive] = useState("Overview");
   const [navOpen, setNavOpen] = useState(false);
   if (loading)
@@ -132,7 +145,7 @@ export default function AdminPage() {
           <div className="admin-main__inner">
             <div className="admin-heading">
               <div>
-                <p className="eyebrow">Editorial desk · Demo data</p>
+                <p className="eyebrow">Editorial desk</p>
                 <h1>{active}</h1>
                 <p>
                   Manage the systems behind a premium international publication.
@@ -142,15 +155,18 @@ export default function AdminPage() {
                 <button className="button button--outline">
                   <Search size={15} /> Search
                 </button>
+                <button className="button button--outline" onClick={() => syncMutation.mutate()} disabled={syncMutation.isPending}>
+                  {syncMutation.isPending ? "Syncing" : "Sync Forbes Content"}
+                </button>
                 <button className="button button--dark">
                   <Plus size={15} /> New article
                 </button>
               </div>
             </div>
             {active === "Overview" ? (
-              <Overview />
+              <Overview stories={stories} />
             ) : (
-              <AdminSection title={active} />
+              <AdminSection title={active} stories={stories} />
             )}
           </div>
         </div>
@@ -159,7 +175,7 @@ export default function AdminPage() {
   );
 }
 
-function Overview() {
+function Overview({ stories }: { stories: AdminStory[] }) {
   return (
     <>
       <div className="admin-kpis">
@@ -267,9 +283,9 @@ function Overview() {
         <section className="admin-panel">
           <p className="eyebrow">Top story</p>
           <div className="admin-top-story">
-            <img src={IMAGES.chip} alt="" />
-            <h3>{stories[0].title}</h3>
-            <span>18,240 views · 7 min read</span>
+            <img src={stories[0]?.image ?? ""} alt="" />
+            <h3>{stories[0]?.title ?? "No published stories"}</h3>
+            <span>{stories[0]?.author ?? ""} · {stories[0]?.time ?? ""}</span>
           </div>
         </section>
         <section className="admin-panel">
@@ -319,10 +335,8 @@ function Kpi({
   );
 }
 
-function AdminSection({ title }: { title: string }) {
-  const articleList =
-    title.toLowerCase().includes("article") ||
-    ["Drafts", "Published", "Scheduled"].includes(title);
+function AdminSection({ title, stories }: { title: string; stories: AdminStory[] }) {
+  const articleList = title.toLowerCase().includes("article") || ["Drafts", "Published", "Scheduled"].includes(title);
   return (
     <section className="admin-section-card">
       <div className="admin-panel__head">

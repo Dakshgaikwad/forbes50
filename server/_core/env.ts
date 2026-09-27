@@ -9,6 +9,7 @@ export const ENV = {
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
   siteUrl: process.env.SITE_URL ?? "",
   editorialFeedUrl: process.env.EDITORIAL_FEED_URL ?? "",
+  editorialFeedUrls: process.env.EDITORIAL_FEED_URLS ?? "",
   marketDataProvider: process.env.MARKET_DATA_PROVIDER ?? "none",
   marketDataApiKey: process.env.MARKET_DATA_API_KEY ?? "",
   marketDataBaseUrl: process.env.MARKET_DATA_BASE_URL ?? "",

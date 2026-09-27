@@ -1,0 +1,2 @@
+CREATE TYPE "public"."article_body_type" AS ENUM('full', 'excerpt', 'unavailable');--> statement-breakpoint
+ALTER TABLE "articles" ADD COLUMN "bodyType" "article_body_type" DEFAULT 'unavailable' NOT NULL;

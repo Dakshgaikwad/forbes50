@@ -4,6 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
+import { ingestAuthorizedFeed } from "./editorialIngestion";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -44,6 +45,7 @@ export const appRouter = router({
     })).mutation(({ input }) => db.createArticle({ ...input, status: "draft" })),
     update: adminProcedure.input(z.object({ id: z.number().int().positive(), values: z.record(z.string(), z.unknown()) })).mutation(({ input }) => db.updateArticle(input.id, input.values as Partial<typeof import("../drizzle/schema").articles.$inferInsert>)),
     setStatus: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["draft", "review", "approved", "scheduled", "published", "archived"]) })).mutation(({ input }) => db.setArticleStatus(input.id, input.status)),
+    syncForbesContent: adminProcedure.mutation(() => ingestAuthorizedFeed()),
   }),
 
   // TODO: add feature routers here, e.g.

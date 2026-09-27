@@ -3,6 +3,7 @@ import { integer, jsonb, pgEnum, pgTable, serial, text, timestamp, varchar } fro
 export const userRoleEnum = pgEnum("user_role", ["user", "editor", "admin"]);
 export const articleContentTypeEnum = pgEnum("article_content_type", ["news", "analysis", "interview", "opinion", "profile", "ranking", "review", "sponsored", "partner", "press_release"]);
 export const articleStatusEnum = pgEnum("article_status", ["draft", "review", "approved", "scheduled", "published", "archived"]);
+export const articleBodyTypeEnum = pgEnum("article_body_type", ["full", "excerpt", "unavailable"]);
 export const listStatusEnum = pgEnum("list_status", ["draft", "published", "archived"]);
 export const newsletterStatusEnum = pgEnum("newsletter_status", ["subscribed", "unsubscribed", "pending"]);
 export const subscriptionStatusEnum = pgEnum("subscription_status", ["trialing", "active", "past_due", "canceled", "incomplete"]);
@@ -27,6 +28,7 @@ export const authors = pgTable("authors", {
   role: varchar("role", { length: 180 }),
   bio: text("bio"),
   photoUrl: text("photoUrl"),
+  profileUrl: text("profileUrl"),
   socialLinks: jsonb("socialLinks"),
   email: varchar("email", { length: 320 }),
   createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
@@ -48,6 +50,7 @@ export const articles = pgTable("articles", {
   subtitle: text("subtitle"),
   dek: text("dek"),
   body: text("body"),
+  bodyType: articleBodyTypeEnum("bodyType").default("unavailable").notNull(),
   contentType: articleContentTypeEnum("contentType").default("analysis").notNull(),
   status: articleStatusEnum("status").default("draft").notNull(),
   authorId: integer("authorId").references(() => authors.id),

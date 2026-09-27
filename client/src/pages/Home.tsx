@@ -7,7 +7,20 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import ForbesShell from "@/components/ForbesShell";
-import { IMAGES, stories, trending } from "@/lib/content";
+import { IMAGES } from "@/lib/content";
+import { trpc } from "@/lib/trpc";
+
+type Story = {
+  id: string;
+  slug: string;
+  category: string;
+  title: string;
+  summary: string;
+  author: string;
+  date: string;
+  time: string;
+  image: string;
+};
 
 function Image({
   src,
@@ -29,7 +42,7 @@ function StoryMeta({
   story,
   dark = false,
 }: {
-  story: (typeof stories)[number];
+  story: Story;
   dark?: boolean;
 }) {
   return (
@@ -42,7 +55,25 @@ function StoryMeta({
 }
 
 export default function Home() {
+  const latestQuery = trpc.editorial.latest.useQuery();
+  const stories: Story[] = (latestQuery.data ?? []).map(({ article, author, category, heroMedia }) => ({
+    id: String(article.id),
+    slug: article.slug,
+    category: category?.name ?? "News",
+    title: article.title,
+    summary: article.dek ?? article.subtitle ?? "",
+    author: author?.name ?? "Forbes50 newsroom",
+    date: article.publishAt?.toLocaleDateString("en-US", { dateStyle: "long" }) ?? "",
+    time: "",
+    image: heroMedia?.url ?? "",
+  }));
+  const trending = stories.slice(0, 5).map((story, index) => ({ number: String(index + 1).padStart(2, "0"), title: story.title, category: story.category, time: story.time }));
+  if (latestQuery.isLoading) return <ForbesShell><div className="container-wide homepage"><section className="homepage-intro"><div><p className="eyebrow">The global business briefing</p><h1>Business moves<br /><em>the world forward.</em></h1></div></section></div></ForbesShell>;
+  if (!stories.length) return <ForbesShell><div className="container-wide homepage"><section className="homepage-intro"><div><p className="eyebrow">The global business briefing</p><h1>Business moves<br /><em>the world forward.</em></h1></div><p className="homepage-intro__dek">No published articles are currently available.</p></section></div></ForbesShell>;
   const [lead, ...supporting] = stories;
+  const latestFeature = stories[4] ?? lead;
+  const businessFeature = stories[6] ?? lead;
+  const technologyFeature = stories[1] ?? lead;
   return (
     <ForbesShell>
       <div className="market-ticker" aria-label="Market data unavailable">
@@ -163,16 +194,16 @@ export default function Home() {
           </div>
           <div className="latest-grid">
             <div className="latest-feature">
-              <Link href={`/article/${stories[4].slug}`}>
+              <Link href={`/article/${latestFeature.slug}`}>
                 <Image
-                  src={stories[4].image}
+                  src={latestFeature.image}
                   alt="Executive portrait for a business profile"
                 />
                 <div className="latest-feature__copy">
-                  <p className="eyebrow">{stories[4].category}</p>
-                  <h3>{stories[4].title}</h3>
-                  <p>{stories[4].summary}</p>
-                  <StoryMeta story={stories[4]} />
+                  <p className="eyebrow">{latestFeature.category}</p>
+                  <h3>{latestFeature.title}</h3>
+                  <p>{latestFeature.summary}</p>
+                  <StoryMeta story={latestFeature} />
                 </div>
               </Link>
             </div>
@@ -200,14 +231,14 @@ export default function Home() {
           title="Business"
           eyebrow="The boardroom"
           intro="The decisions, systems and people reshaping how companies compete."
-          featured={stories[6]}
+          featured={businessFeature}
           support={stories.slice(2, 5)}
         />
         <EditorialSection
           title="Technology"
           eyebrow="The new infrastructure"
           intro="The ideas and engineering changing the economics of the world."
-          featured={stories[1]}
+          featured={technologyFeature}
           support={stories.slice(0, 3)}
         />
 
@@ -328,8 +359,8 @@ function EditorialSection({
   title: string;
   eyebrow: string;
   intro: string;
-  featured: (typeof stories)[number];
-  support: typeof stories;
+  featured: Story;
+  support: Story[];
 }) {
   return (
     <section className="editorial-section section-rule-top">

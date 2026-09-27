@@ -14,7 +14,7 @@ The repository keeps the approved public UI and uses Drizzle with Supabase Postg
 
 ## Optional integrations
 
-- `EDITORIAL_FEED_URL`: authorized JSON feed. Each item needs `sourceId`, `title`, and `slug`; ingestion creates drafts and skips an existing `sourceId`.
+- `EDITORIAL_FEED_URL`: optional server-only Forbes RSS/XML or JSON feed URL override. If omitted, the importer uses the verified public Forbes category feeds for Business, Technology, Finance, Innovation, and Companies. `EDITORIAL_FEED_URLS` may contain a comma-separated list for additional official feeds. JSON items need `sourceId` (or `id`/`guid`) and `title`; RSS items need `guid`/`id`, title, and publication date. Existing source IDs are updated rather than duplicated. JSON records must explicitly set `published` or `availableForSyndication`; RSS publication dates qualify the item as published.
 - `MARKET_DATA_PROVIDER`: provider name, or `none` (default).
 - `MARKET_DATA_API_KEY`: server-only market provider credential.
 - `MARKET_DATA_BASE_URL`: authorized provider base URL. The adapter requests `/quotes` and never substitutes values when unavailable.
@@ -23,7 +23,7 @@ The repository keeps the approved public UI and uses Drizzle with Supabase Postg
 
 ## Not configured in this repository
 
-- An authorized editorial feed and its credentials.
+- No private editorial feed is required: the importer defaults to the verified public Forbes feeds listed below.
 - A market-data provider and credentials.
 - A newsletter delivery provider.
 - Permanent object-storage credentials for editorial uploads.
@@ -60,4 +60,14 @@ Use the Supabase direct or transaction-pooler PostgreSQL connection string accor
 - `editorial.create`, `editorial.update`, `editorial.setStatus`: editor/admin-protected CMS mutations.
 - `GET /robots.txt` and `GET /sitemap.xml`: server-generated SEO endpoints.
 
-The public homepage and category/ranking/profile screens still contain legacy prototype presentation paths and need a follow-up data wiring pass before this can be called a complete production launch.
+The homepage, search, article, category, and profile story paths now read published database records. Ranking and non-article editorial modules still require authorized datasets before they can be considered production content.
+
+Authorized editors can trigger `editorial.syncForbesContent` from the protected CMS action labeled `Sync Forbes Content`. The result reports imported, updated, skipped, failed, and per-item error counts.
+
+Default public Forbes feeds:
+
+- `https://www.forbes.com/business/feed/`
+- `https://www.forbes.com/technology/feed/`
+- `https://www.forbes.com/finance/feed/`
+- `https://www.forbes.com/innovation/feed/`
+- `https://www.forbes.com/companies/feed/`

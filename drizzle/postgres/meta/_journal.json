@@ -8,6 +8,20 @@
       "when": 1790539693089,
       "tag": "0000_funny_blizzard",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790541174264,
+      "tag": "0001_steep_silver_surfer",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790542083934,
+      "tag": "0002_clear_jean_grey",
+      "breakpoints": true
     }
   ]
 }

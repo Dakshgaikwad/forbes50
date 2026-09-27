@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Link, useLocation, useRoute } from "wouter";
 import ForbesShell from "@/components/ForbesShell";
-import { getStoriesByCategory, IMAGES, rankingMembers, stories } from "@/lib/content";
+import { IMAGES, rankingMembers } from "@/lib/content";
 import { trpc } from "@/lib/trpc";
 
 function StoryMeta({
@@ -55,12 +55,18 @@ function Image({
   );
 }
 
+type EditorialStory = { id: string; slug: string; category: string; title: string; summary: string; author: string; date: string; time: string; image: string };
+function mapEditorialStory(item: { article: { id: number; slug: string; title: string; dek: string | null; subtitle: string | null; publishAt: Date | null }; author: { name: string } | null; category: { name: string } | null; heroMedia: { url: string } | null }): EditorialStory {
+  return { id: String(item.article.id), slug: item.article.slug, category: item.category?.name ?? "News", title: item.article.title, summary: item.article.dek ?? item.article.subtitle ?? "", author: item.author?.name ?? "Forbes50 newsroom", date: item.article.publishAt?.toLocaleDateString("en-US", { dateStyle: "long" }) ?? "", time: "", image: item.heroMedia?.url ?? "" };
+}
+
 export function ArticlePage() {
   const [, params] = useRoute<{ slug: string }>("/article/:slug");
   const articleQuery = trpc.editorial.bySlug.useQuery(
     { slug: params?.slug ?? "" },
     { enabled: Boolean(params?.slug) }
   );
+  const latestQuery = trpc.editorial.latest.useQuery();
   const article = articleQuery.data;
   if (articleQuery.isLoading)
     return (
@@ -97,6 +103,7 @@ export function ArticlePage() {
     time: "",
     image: "",
   };
+  const relatedStories = (latestQuery.data ?? []).map(mapEditorialStory).filter(item => item.id !== story.id).slice(0, 3);
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   return (
@@ -183,10 +190,7 @@ export function ArticlePage() {
             </Link>
           </div>
           <div className="related-stories__grid">
-            {stories
-              .filter(item => item.id !== story.id)
-              .slice(0, 3)
-              .map(item => (
+            {relatedStories.map(item => (
                 <Link href={`/article/${item.slug}`} key={item.id}>
                   <Image src={item.image} alt="" />
                   <p className="eyebrow">{item.category}</p>
@@ -207,16 +211,14 @@ export function ArticlePage() {
 
 export function CategoryPage() {
   const [, params] = useRoute<{ category: string }>("/:category");
+  const latestQuery = trpc.editorial.latest.useQuery();
   const category = params?.category
     ? params.category.charAt(0).toUpperCase() + params.category.slice(1)
     : "Business";
-  const categoryStories = getStoriesByCategory(category);
-  const visible = [
-    ...categoryStories,
-    ...stories.filter(
-      story => !categoryStories.some(item => item.id === story.id)
-    ),
-  ];
+  const stories = (latestQuery.data ?? []).map(mapEditorialStory);
+  const categoryStories = stories.filter(story => story.category.toLowerCase() === category.toLowerCase());
+  const visible = [...categoryStories, ...stories.filter(story => !categoryStories.some(item => item.id === story.id))];
+  if (!visible.length) return <ForbesShell><div className="category-page container-wide"><div className="category-header section-rule-bottom"><p className="eyebrow">FORBES50 newsroom</p><h1>{category}</h1><p>No published stories are currently available.</p></div></div></ForbesShell>;
   return (
     <ForbesShell>
       <div className="category-page container-wide">
@@ -395,6 +397,8 @@ export function ProfilePage({
   type?: "person" | "company";
 }) {
   const company = type === "company";
+  const latestQuery = trpc.editorial.latest.useQuery();
+  const stories = (latestQuery.data ?? []).map(mapEditorialStory);
   return (
     <ForbesShell>
       <div className="profile-page container-wide">

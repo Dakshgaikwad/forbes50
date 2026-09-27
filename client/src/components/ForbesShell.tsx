@@ -12,7 +12,8 @@ import {
   Instagram,
   Youtube,
 } from "lucide-react";
-import { categories, IMAGES, stories } from "@/lib/content";
+import { categories } from "@/lib/content";
+import { trpc } from "@/lib/trpc";
 
 type ForbesShellProps = { children: React.ReactNode };
 
@@ -22,6 +23,8 @@ export default function ForbesShell({ children }: ForbesShellProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [compact, setCompact] = useState(false);
+  const latestQuery = trpc.editorial.latest.useQuery();
+  const stories = latestQuery.data ?? [];
 
   useEffect(() => {
     const onScroll = () => setCompact(window.scrollY > 34);
@@ -54,13 +57,13 @@ export default function ForbesShell({ children }: ForbesShellProps) {
     const term = searchTerm.trim().toLowerCase();
     if (!term) return stories.slice(0, 4);
     return stories
-      .filter(story =>
-        `${story.title} ${story.category} ${story.author}`
+      .filter(({ article, category, author }) =>
+        `${article.title} ${category?.name ?? ""} ${author?.name ?? ""}`
           .toLowerCase()
           .includes(term)
       )
       .slice(0, 5);
-  }, [searchTerm]);
+  }, [searchTerm, stories]);
 
   return (
     <div className="site-shell">
@@ -157,27 +160,18 @@ export default function ForbesShell({ children }: ForbesShellProps) {
                 Read the package on infrastructure, energy and the companies
                 shaping the next cycle of technology.
               </p>
-              <Link
-                href="/article/ai-infrastructure-new-competitive-advantage"
-                className="text-link"
-              >
+              {stories[0] && <Link href={`/article/${stories[0].article.slug}`} className="text-link">
                 Explore the package <ArrowUpRight size={14} />
-              </Link>
+              </Link>}
             </div>
-            <Link
-              href="/article/new-race-for-global-semiconductor-leadership"
-              className="mega-menu__feature"
-            >
+            {stories[1] && <Link href={`/article/${stories[1].article.slug}`} className="mega-menu__feature">
               <div className="image-frame">
-                <img
-                  src={IMAGES.fab}
-                  alt="Semiconductor manufacturing equipment"
-                />
+                <img src={stories[1].heroMedia?.url ?? ""} alt="" />
               </div>
-              <p className="eyebrow">Featured analysis</p>
-              <h3>Inside the new race for global semiconductor leadership</h3>
-              <span>Daniel Okafor · 6 min read</span>
-            </Link>
+              <p className="eyebrow">{stories[1].category?.name ?? "News"}</p>
+              <h3>{stories[1].article.title}</h3>
+              <span>{stories[1].author?.name ?? "Forbes50 newsroom"}</span>
+            </Link>}
             <div className="mega-menu__footer">
               <Link href="/">
                 View all stories <ArrowUpRight size={14} />
@@ -223,20 +217,20 @@ export default function ForbesShell({ children }: ForbesShellProps) {
               </div>
               <div className="search-results">
                 {results.length ? (
-                  results.map(story => (
+                  results.map(({ article, category, author, heroMedia }) => (
                     <Link
                       className="search-result"
-                      href={`/article/${story.slug}`}
-                      key={story.id}
+                      href={`/article/${article.slug}`}
+                      key={article.id}
                     >
                       <div className="search-result__image">
-                        <img src={story.image} alt="" />
+                        <img src={heroMedia?.url ?? ""} alt="" />
                       </div>
                       <div>
-                        <span className="eyebrow">{story.category}</span>
-                        <h3>{story.title}</h3>
+                        <span className="eyebrow">{category?.name ?? "News"}</span>
+                        <h3>{article.title}</h3>
                         <p>
-                          {story.author} · {story.date}
+                          {author?.name ?? "Forbes50 newsroom"} · {article.publishAt?.toLocaleDateString("en-US") ?? ""}
                         </p>
                       </div>
                       <ArrowUpRight size={16} />

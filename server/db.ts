@@ -1,7 +1,7 @@
 import { and, desc, eq, like, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { InsertUser, articles, authors, categories, users } from "../drizzle/schema";
+import { InsertUser, articles, articleTags, authors, categories, media, tags, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -97,10 +97,11 @@ export async function listPublishedArticles(limit = 50) {
   const db = await getDb();
   if (!db) return [];
   return db
-    .select({ article: articles, author: authors, category: categories })
+    .select({ article: articles, author: authors, category: categories, heroMedia: media })
     .from(articles)
     .leftJoin(authors, eq(articles.authorId, authors.id))
     .leftJoin(categories, eq(articles.categoryId, categories.id))
+    .leftJoin(media, eq(articles.heroMediaId, media.id))
     .where(eq(articles.status, "published"))
     .orderBy(desc(articles.publishAt), desc(articles.createdAt))
     .limit(limit);
@@ -110,10 +111,11 @@ export async function getPublishedArticleBySlug(slug: string) {
   const db = await getDb();
   if (!db) return undefined;
   const result = await db
-    .select({ article: articles, author: authors, category: categories })
+    .select({ article: articles, author: authors, category: categories, heroMedia: media })
     .from(articles)
     .leftJoin(authors, eq(articles.authorId, authors.id))
     .leftJoin(categories, eq(articles.categoryId, categories.id))
+    .leftJoin(media, eq(articles.heroMediaId, media.id))
     .where(and(eq(articles.slug, slug), eq(articles.status, "published")))
     .limit(1);
   return result[0];
@@ -124,6 +126,70 @@ export async function getArticleBySourceId(sourceId: string) {
   if (!db) return undefined;
   const result = await db.select().from(articles).where(eq(articles.sourceId, sourceId)).limit(1);
   return result[0];
+}
+
+export async function updateArticleBySourceId(sourceId: string, input: Partial<typeof articles.$inferInsert>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  const result = await db.update(articles).set({ ...input, modifiedAt: input.modifiedAt ?? new Date() }).where(eq(articles.sourceId, sourceId)).returning({ id: articles.id });
+  return result[0]?.id;
+}
+
+export async function upsertExternalMedia(input: { url: string; altText?: string | null; credit?: string | null }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  const existing = await db.select({ id: media.id }).from(media).where(eq(media.url, input.url)).limit(1);
+  if (existing[0]) return { id: existing[0].id, created: false };
+  const result = await db.insert(media).values({
+    filename: input.url.split("/").pop() || "authorized-media",
+    url: input.url,
+    fileKey: input.url,
+    mimeType: "application/octet-stream",
+    altText: input.altText ?? input.credit ?? null,
+  }).returning({ id: media.id });
+  return { id: result[0]?.id, created: true };
+}
+
+export async function upsertAuthor(input: { name: string; slug: string; profileUrl?: string | null }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  const existing = await db.select({ id: authors.id }).from(authors).where(eq(authors.slug, input.slug)).limit(1);
+  if (existing[0]) {
+    await db.update(authors).set({ name: input.name, profileUrl: input.profileUrl ?? null }).where(eq(authors.id, existing[0].id));
+    return { id: existing[0].id, created: false };
+  }
+  const result = await db.insert(authors).values(input).onConflictDoUpdate({
+    target: authors.slug,
+    set: { name: input.name, profileUrl: input.profileUrl ?? null },
+  }).returning({ id: authors.id });
+  return { id: result[0]?.id, created: true };
+}
+
+export async function upsertCategory(input: { name: string; slug: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  const result = await db.insert(categories).values(input).onConflictDoUpdate({
+    target: categories.slug,
+    set: { name: input.name },
+  }).returning({ id: categories.id });
+  return result[0]?.id;
+}
+
+export async function upsertTag(input: { name: string; slug: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  const result = await db.insert(tags).values(input).onConflictDoUpdate({
+    target: tags.slug,
+    set: { name: input.name },
+  }).returning({ id: tags.id });
+  return result[0]?.id;
+}
+
+export async function replaceArticleTags(articleId: number, tagIds: number[]) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  await db.delete(articleTags).where(eq(articleTags.articleId, articleId));
+  if (tagIds.length) await db.insert(articleTags).values(tagIds.map(tagId => ({ articleId, tagId })));
 }
 
 export async function listPublishedSiteEntities() {

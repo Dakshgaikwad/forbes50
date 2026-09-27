@@ -1,38 +1,182 @@
+import { XMLParser } from "fast-xml-parser";
 import * as db from "./db";
 import { ENV } from "./_core/env";
 
-type AuthorizedArticle = {
-  sourceId: string;
-  title: string;
-  slug: string;
-  subtitle?: string;
+const OFFICIAL_FORBES_FEEDS = [
+  "https://www.forbes.com/business/feed/",
+  "https://www.forbes.com/technology/feed/",
+  "https://www.forbes.com/finance/feed/",
+  "https://www.forbes.com/innovation/feed/",
+  "https://www.forbes.com/companies/feed/",
+];
+
+type FeedArticle = {
+  sourceId?: string;
+  sourceUrl?: string;
+  canonicalUrl?: string;
+  title?: string;
   dek?: string;
   body?: string;
-  authorId?: number;
-  categoryId?: number;
-  heroMediaId?: number;
+  slug?: string;
+  author?: string;
+  authorUrl?: string;
+  category?: string;
+  tags?: string[];
+  publishAt?: string;
+  modifiedAt?: string;
+  heroImageUrl?: string;
+  additionalImageUrls?: string[];
   imageCaption?: string;
   imageCredit?: string;
-  sourceUrl?: string;
-  publishAt?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  socialImageUrl?: string;
+  published?: boolean;
+  availableForSyndication?: boolean;
 };
 
-export async function ingestAuthorizedFeed() {
-  if (!ENV.editorialFeedUrl) throw new Error("EDITORIAL_FEED_URL is not configured");
-  const response = await fetch(ENV.editorialFeedUrl, { headers: { accept: "application/json" } });
+type IngestionResult = {
+  imported: number;
+  updated: number;
+  skipped: number;
+  failed: number;
+  authors: number;
+  images: number;
+  errors: Array<{ sourceId?: string; message: string }>;
+};
+
+const asArray = <T>(value: T | T[] | undefined): T[] => value === undefined ? [] : Array.isArray(value) ? value : [value];
+const scalar = (value: unknown): string | undefined => {
+  if (typeof value === "string") return value.trim() || undefined;
+  if (value && typeof value === "object") {
+    const item = value as Record<string, unknown>;
+    return scalar(item["#text"] ?? item.__cdata ?? item["@_href"] ?? item["@_url"]);
+  }
+  return undefined;
+};
+const first = (...values: unknown[]) => values.map(scalar).find(Boolean);
+const slugify = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 220);
+const text = scalar;
+const parseDate = (value?: string) => value ? new Date(value) : undefined;
+const parseBoolean = (value: unknown) => value === true || value === "true" || value === "1" || value === 1;
+
+function normalizeJson(payload: unknown): FeedArticle[] {
+  const root = payload as Record<string, unknown>;
+  const rawArticles = Array.isArray(payload) ? payload : (root.articles ?? root.items ?? root.entries ?? root.item);
+  return asArray(rawArticles as Record<string, unknown>[]).map(item => ({
+    sourceId: text(item.sourceId ?? item.id ?? item.guid),
+    sourceUrl: text(item.sourceUrl ?? item.url ?? item.link),
+    canonicalUrl: text(item.canonicalUrl ?? item.canonical),
+    title: text(item.title),
+    dek: text(item.dek ?? item.subtitle ?? item.subheadline ?? item.description),
+    body: text(item.body ?? item.content ?? item.contentHtml),
+    slug: text(item.slug),
+    author: text(typeof item.author === "object" && item.author ? (item.author as Record<string, unknown>).name : item.author ?? item.byline),
+    authorUrl: text(typeof item.author === "object" && item.author ? (item.author as Record<string, unknown>).url : item.authorUrl),
+    category: text(typeof item.category === "object" && item.category ? (item.category as Record<string, unknown>).name : item.category),
+    tags: asArray(item.tags as string[] | string | undefined).map(tag => typeof tag === "string" ? tag : String((tag as Record<string, unknown>).name ?? "")).filter(Boolean),
+    publishAt: text(item.publishAt ?? item.publishedAt ?? item.pubDate),
+    modifiedAt: text(item.modifiedAt ?? item.updatedAt),
+    heroImageUrl: text(item.heroImageUrl ?? item.image ?? item.enclosure),
+    additionalImageUrls: asArray(item.additionalImageUrls as string[] | undefined).filter((url): url is string => typeof url === "string"),
+    imageCaption: text(item.imageCaption ?? item.caption),
+    imageCredit: text(item.imageCredit ?? item.credit),
+    seoTitle: text(item.seoTitle),
+    seoDescription: text(item.seoDescription),
+    socialImageUrl: text(item.socialImageUrl ?? item.ogImage),
+    published: item.published === undefined ? undefined : parseBoolean(item.published),
+    availableForSyndication: item.availableForSyndication === undefined ? undefined : parseBoolean(item.availableForSyndication),
+  }));
+}
+
+function normalizeXml(payload: string): FeedArticle[] {
+  const parsed = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_", cdataPropName: "__cdata" }).parse(payload) as Record<string, any>;
+  const items = parsed.rss?.channel?.item ?? parsed.feed?.entry ?? parsed.channel?.item ?? [];
+  return asArray(items).map(item => {
+    const link = typeof item.link === "object" ? item.link?.["@_href"] ?? item.link?.["#text"] : item.link;
+    const enclosure = typeof item.enclosure === "object" ? item.enclosure?.["@_url"] : item.enclosure;
+    const mediaContent = asArray(item["media:content"]).map(value => typeof value === "object" ? value?.["@_url"] : value).filter(Boolean);
+    const categories = asArray(item.category).map(value => typeof value === "object" ? value?.["#text"] ?? value?.["@_term"] : value).filter((value): value is string => typeof value === "string");
+    const publishedAt = item.pubDate ?? item.published;
+    return normalizeJson([{
+      id: first(item.guid, item.id), link, title: item.title, description: item.description ?? item.summary,
+      content: item["content:encoded"] ?? item.content, author: item.author ?? item["dc:creator"], category: categories[0], tags: categories,
+      pubDate: publishedAt, updatedAt: item.updated, enclosure: enclosure ?? mediaContent[0], additionalImageUrls: mediaContent.slice(1),
+      published: Boolean(publishedAt), availableForSyndication: item.availableForSyndication,
+    }])[0] ?? {};
+  });
+}
+
+function feedUrls() {
+  const configured = [ENV.editorialFeedUrls, ENV.editorialFeedUrl].flatMap(value => value.split(",")).map(value => value.trim()).filter(Boolean);
+  return Array.from(new Set(configured.length ? configured : OFFICIAL_FORBES_FEEDS));
+}
+
+async function readFeed(url: string): Promise<FeedArticle[]> {
+  const response = await fetch(url, { headers: { accept: "application/json, application/rss+xml, application/xml, text/xml" } });
   if (!response.ok) throw new Error(`Editorial feed returned HTTP ${response.status}`);
-  const payload = await response.json() as { articles?: AuthorizedArticle[] } | AuthorizedArticle[];
-  const incoming = Array.isArray(payload) ? payload : payload.articles ?? [];
-  let created = 0;
-  let skipped = 0;
-  for (const article of incoming) {
-    if (!article.sourceId || !article.title || !article.slug) continue;
-    if (await db.getArticleBySourceId(article.sourceId)) {
-      skipped += 1;
+  const body = await response.text();
+  const contentType = response.headers.get("content-type") ?? "";
+  return contentType.includes("xml") || body.trim().startsWith("<") ? normalizeXml(body) : normalizeJson(JSON.parse(body));
+}
+
+export async function ingestAuthorizedFeed(): Promise<IngestionResult> {
+  const result: IngestionResult = { imported: 0, updated: 0, skipped: 0, failed: 0, authors: 0, images: 0, errors: [] };
+  for (const url of feedUrls()) {
+    let incoming: FeedArticle[];
+    try {
+      incoming = await readFeed(url);
+    } catch (error) {
+      result.failed += 1;
+      result.errors.push({ message: error instanceof Error ? error.message : "Official Forbes feed could not be read" });
       continue;
     }
-    await db.createArticle({ ...article, status: "draft", publishAt: article.publishAt ? new Date(article.publishAt) : undefined });
-    created += 1;
+    for (const article of incoming) {
+      try {
+        if (!article.sourceId || !article.title || (!article.published && !article.availableForSyndication)) {
+          result.skipped += 1;
+          continue;
+        }
+        const slug = article.slug ?? slugify(article.title);
+        if (!slug) { result.skipped += 1; continue; }
+        const existing = await db.getArticleBySourceId(article.sourceId);
+        const author = article.author ? await db.upsertAuthor({ name: article.author, slug: slugify(article.author), profileUrl: article.authorUrl }) : undefined;
+        if (author?.created) result.authors += 1;
+        const categoryId = article.category ? await db.upsertCategory({ name: article.category, slug: slugify(article.category) }) : undefined;
+        const tagIds = await Promise.all((article.tags ?? []).map(tag => db.upsertTag({ name: tag, slug: slugify(tag) })));
+        const heroMedia = article.heroImageUrl ? await db.upsertExternalMedia({ url: article.heroImageUrl, credit: article.imageCredit }) : undefined;
+        if (heroMedia?.created) result.images += 1;
+        const values = {
+          sourceId: article.sourceId,
+          sourceUrl: article.sourceUrl ?? article.canonicalUrl,
+          slug,
+          title: article.title,
+          dek: article.dek,
+          body: article.body,
+          bodyType: article.body ? "full" as const : article.dek ? "excerpt" as const : "unavailable" as const,
+          authorId: author?.id,
+          categoryId,
+          heroMediaId: heroMedia?.id,
+          additionalImages: article.additionalImageUrls,
+          imageCaption: article.imageCaption,
+          imageCredit: article.imageCredit,
+          seoTitle: article.seoTitle,
+          seoDescription: article.seoDescription,
+          canonicalUrl: article.canonicalUrl,
+          socialImageUrl: article.socialImageUrl,
+          publishAt: parseDate(article.publishAt),
+          modifiedAt: parseDate(article.modifiedAt) ?? parseDate(article.publishAt),
+          status: article.published ? "published" as const : "draft" as const,
+        };
+        const articleId = existing ? await db.updateArticleBySourceId(article.sourceId, values) : await db.createArticle(values);
+        if (!articleId) throw new Error("Article write did not return an id");
+        await db.replaceArticleTags(articleId, tagIds.filter((id): id is number => typeof id === "number"));
+        existing ? result.updated += 1 : result.imported += 1;
+      } catch (error) {
+        result.failed += 1;
+        result.errors.push({ sourceId: article.sourceId, message: error instanceof Error ? error.message : "Unknown ingestion error" });
+      }
+    }
   }
-  return { created, skipped };
+  return result;
 }
