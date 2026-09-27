@@ -19,7 +19,7 @@ function Router() {
     <Route path="/account" component={() => <UtilityPage eyebrow="Your account" title="Your reading life, in one place." description="Save stories, manage newsletters and follow the ideas shaping the world." kind="account" />} />
     <Route path="/login" component={() => <UtilityPage eyebrow="Account access" title="Welcome back." description="Sign in is ready for the connected FORBES50 account system." kind="account" />} />
     <Route path="/register" component={() => <UtilityPage eyebrow="Account access" title="Create your FORBES50 account." description="Build a private reading list and receive the stories that matter to you." kind="account" />} />
-    <Route path="/subscription" component={() => <UtilityPage eyebrow="Membership" title="A sharper view of what comes next." description="Subscription architecture is ready for a future paid edition. No payment processing is enabled in this development build." kind="subscription" />} />
+    <Route path="/subscription" component={() => <UtilityPage eyebrow="Membership" title="A sharper view of what comes next." description="Subscription access will be available when payment processing is configured." kind="subscription" />} />
     <Route path="/admin" component={AdminPage} />
     {categories.map((category) => <Route key={category} path={`/${category}`} component={CategoryPage} />)}
     <Route path="/404" component={() => <UtilityPage eyebrow="404" title="This story doesn't exist." description="The page you are looking for may have moved, or it may not have been published yet." />} />

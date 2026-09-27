@@ -53,23 +53,24 @@ export default function ForbesShell({ children }: ForbesShellProps) {
   const results = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
     if (!term) return stories.slice(0, 4);
-    return stories.filter((story) => `${story.title} ${story.category} ${story.author}`.toLowerCase().includes(term)).slice(0, 5);
+    return stories
+      .filter(story =>
+        `${story.title} ${story.category} ${story.author}`
+          .toLowerCase()
+          .includes(term)
+      )
+      .slice(0, 5);
   }, [searchTerm]);
 
   return (
     <div className="site-shell">
-      <div className="development-strip">
-        <div className="container-wide development-strip__inner">
-          <span>DEVELOPMENT EDITION</span>
-          <span>All editorial and market references on this site are sample content.</span>
-          <span className="development-strip__right">September 27, 2026 · London / Singapore / New York</span>
-        </div>
-      </div>
       <header className={`publication-header ${compact ? "is-compact" : ""}`}>
         <div className="utility-bar">
           <div className="container-wide utility-bar__inner">
             <span>Saturday, September 27, 2026</span>
-            <span className="utility-bar__signal"><i /> Markets delayed · Data unavailable</span>
+            <span className="utility-bar__signal">
+              <i /> Markets delayed · Data unavailable
+            </span>
             <nav aria-label="Utility navigation">
               <Link href="/markets">Markets</Link>
               <Link href="/newsletters">Newsletters</Link>
@@ -78,62 +79,175 @@ export default function ForbesShell({ children }: ForbesShellProps) {
           </div>
         </div>
         <div className="main-header container-wide">
-          <button className="icon-button header-menu-button" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen}>
-            {menuOpen ? <X size={22} strokeWidth={1.6} /> : <Menu size={22} strokeWidth={1.6} />}
+          <button
+            className="icon-button header-menu-button"
+            onClick={() => setMenuOpen(value => !value)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? (
+              <X size={22} strokeWidth={1.6} />
+            ) : (
+              <Menu size={22} strokeWidth={1.6} />
+            )}
           </button>
-          <Link href="/" className="wordmark" aria-label="FORBES50 home">FORBES<span>50</span></Link>
+          <Link href="/" className="wordmark" aria-label="FORBES50 home">
+            FORBES<span>50</span>
+          </Link>
           <div className="header-actions">
-            <button className="icon-button header-search-button" onClick={() => setSearchOpen(true)} aria-label="Search"><Search size={20} strokeWidth={1.7} /></button>
-            <Link className="icon-button account-button" href="/account" aria-label="Account"><UserRound size={20} strokeWidth={1.7} /></Link>
-            <Link href="/subscription" className="subscribe-button">Subscribe</Link>
+            <button
+              className="icon-button header-search-button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search"
+            >
+              <Search size={20} strokeWidth={1.7} />
+            </button>
+            <Link
+              className="icon-button account-button"
+              href="/account"
+              aria-label="Account"
+            >
+              <UserRound size={20} strokeWidth={1.7} />
+            </Link>
+            <Link href="/subscription" className="subscribe-button">
+              Subscribe
+            </Link>
           </div>
         </div>
         <nav className="topic-nav" aria-label="Primary navigation">
           <div className="container-wide topic-nav__inner">
-            {categories.slice(0, 9).map((category) => <Link key={category} href={`/${category.toLowerCase()}`}>{category}</Link>)}
-            <Link href="/rankings">Rankings <ArrowUpRight size={12} /></Link>
+            {categories.slice(0, 9).map(category => (
+              <Link key={category} href={`/${category.toLowerCase()}`}>
+                {category}
+              </Link>
+            ))}
+            <Link href="/rankings">
+              Rankings <ArrowUpRight size={12} />
+            </Link>
           </div>
         </nav>
       </header>
 
       {menuOpen && (
-        <div className="mega-menu-backdrop" role="dialog" aria-modal="true" aria-label="Publication menu">
+        <div
+          className="mega-menu-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Publication menu"
+        >
           <div className="mega-menu container-wide">
             <div className="mega-menu__categories">
               <p className="eyebrow">Explore FORBES50</p>
               <div className="mega-menu__grid">
-                {categories.map((category) => <Link key={category} href={`/${category.toLowerCase()}`}>{category}<ChevronRight size={13} /></Link>)}
+                {categories.map(category => (
+                  <Link key={category} href={`/${category.toLowerCase()}`}>
+                    {category}
+                    <ChevronRight size={13} />
+                  </Link>
+                ))}
               </div>
             </div>
             <div className="mega-menu__topic">
               <p className="eyebrow">The big idea</p>
-              <h2>Industrial intelligence is moving from the lab to the balance sheet.</h2>
-              <p>Read the package on infrastructure, energy and the companies shaping the next cycle of technology.</p>
-              <Link href="/article/ai-infrastructure-new-competitive-advantage" className="text-link">Explore the package <ArrowUpRight size={14} /></Link>
+              <h2>
+                Industrial intelligence is moving from the lab to the balance
+                sheet.
+              </h2>
+              <p>
+                Read the package on infrastructure, energy and the companies
+                shaping the next cycle of technology.
+              </p>
+              <Link
+                href="/article/ai-infrastructure-new-competitive-advantage"
+                className="text-link"
+              >
+                Explore the package <ArrowUpRight size={14} />
+              </Link>
             </div>
-            <Link href="/article/new-race-for-global-semiconductor-leadership" className="mega-menu__feature">
-              <div className="image-frame"><img src={IMAGES.fab} alt="Semiconductor manufacturing equipment" /></div>
+            <Link
+              href="/article/new-race-for-global-semiconductor-leadership"
+              className="mega-menu__feature"
+            >
+              <div className="image-frame">
+                <img
+                  src={IMAGES.fab}
+                  alt="Semiconductor manufacturing equipment"
+                />
+              </div>
               <p className="eyebrow">Featured analysis</p>
               <h3>Inside the new race for global semiconductor leadership</h3>
               <span>Daniel Okafor · 6 min read</span>
             </Link>
-            <div className="mega-menu__footer"><Link href="/">View all stories <ArrowUpRight size={14} /></Link><span>Press Esc to close</span></div>
+            <div className="mega-menu__footer">
+              <Link href="/">
+                View all stories <ArrowUpRight size={14} />
+              </Link>
+              <span>Press Esc to close</span>
+            </div>
           </div>
         </div>
       )}
 
       {searchOpen && (
-        <div className="search-overlay" role="dialog" aria-modal="true" aria-label="Search FORBES50">
+        <div
+          className="search-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search FORBES50"
+        >
           <div className="search-overlay__panel">
             <div className="search-overlay__top container-wide">
-              <Link href="/" className="wordmark wordmark--small">FORBES<span>50</span></Link>
-              <button className="icon-button" onClick={() => setSearchOpen(false)} aria-label="Close search"><X size={22} /></button>
+              <Link href="/" className="wordmark wordmark--small">
+                FORBES<span>50</span>
+              </Link>
+              <button
+                className="icon-button"
+                onClick={() => setSearchOpen(false)}
+                aria-label="Close search"
+              >
+                <X size={22} />
+              </button>
             </div>
             <div className="container-narrow search-overlay__content">
               <p className="eyebrow">Search the publication</p>
-              <div className="search-field"><Search size={22} /><input autoFocus value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search Forbes50" aria-label="Search Forbes50" /><kbd>⌘ K</kbd></div>
+              <div className="search-field">
+                <Search size={22} />
+                <input
+                  autoFocus
+                  value={searchTerm}
+                  onChange={event => setSearchTerm(event.target.value)}
+                  placeholder="Search Forbes50"
+                  aria-label="Search Forbes50"
+                />
+                <kbd>⌘ K</kbd>
+              </div>
               <div className="search-results">
-                {results.length ? results.map((story) => <Link className="search-result" href={`/article/${story.slug}`} key={story.id}><div className="search-result__image"><img src={story.image} alt="" /></div><div><span className="eyebrow">{story.category}</span><h3>{story.title}</h3><p>{story.author} · {story.date}</p></div><ArrowUpRight size={16} /></Link>) : <div className="empty-state"><h3>No stories match that search.</h3><p>Try a broader topic, company or author.</p></div>}
+                {results.length ? (
+                  results.map(story => (
+                    <Link
+                      className="search-result"
+                      href={`/article/${story.slug}`}
+                      key={story.id}
+                    >
+                      <div className="search-result__image">
+                        <img src={story.image} alt="" />
+                      </div>
+                      <div>
+                        <span className="eyebrow">{story.category}</span>
+                        <h3>{story.title}</h3>
+                        <p>
+                          {story.author} · {story.date}
+                        </p>
+                      </div>
+                      <ArrowUpRight size={16} />
+                    </Link>
+                  ))
+                ) : (
+                  <div className="empty-state">
+                    <h3>No stories match that search.</h3>
+                    <p>Try a broader topic, company or author.</p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -143,11 +257,89 @@ export default function ForbesShell({ children }: ForbesShellProps) {
       <main>{children}</main>
       <footer className="site-footer">
         <div className="container-wide site-footer__top">
-          <div className="site-footer__brand"><Link href="/" className="wordmark wordmark--footer">FORBES<span>50</span></Link><p>Independent reporting on the companies, people and ideas shaping the global economy.</p><div className="footer-socials"><a href="https://www.linkedin.com" aria-label="LinkedIn"><Linkedin size={16} /></a><a href="https://www.instagram.com" aria-label="Instagram"><Instagram size={16} /></a><a href="https://www.youtube.com" aria-label="YouTube"><Youtube size={16} /></a></div></div>
-          <div className="site-footer__columns"><div><p className="eyebrow">Explore</p><Link href="/business">Business</Link><Link href="/technology">Technology</Link><Link href="/finance">Finance</Link><Link href="/markets">Markets</Link><Link href="/leadership">Leadership</Link><Link href="/rankings">Rankings</Link></div><div><p className="eyebrow">Company</p><Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/careers">Careers</Link><Link href="/newsroom">Newsroom</Link><Link href="/admin">Editorial CMS</Link></div><div><p className="eyebrow">Legal</p><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/accessibility">Accessibility</Link><Link href="/corrections">Corrections</Link><Link href="/rss">RSS feed</Link></div></div>
-          <div className="footer-newsletter"><p className="eyebrow">The FORBES50 Brief</p><h3>The week in business, markets and technology.</h3><form onSubmit={(event) => { event.preventDefault(); (event.currentTarget.elements.namedItem("email") as HTMLInputElement).value = ""; }}><div className="newsletter-input"><Mail size={15} /><input name="email" type="email" required placeholder="Email address" aria-label="Email address" /><button type="submit" aria-label="Subscribe"><ArrowUpRight size={16} /></button></div></form><small>By subscribing, you agree to our terms and privacy policy.</small></div>
+          <div className="site-footer__brand">
+            <Link href="/" className="wordmark wordmark--footer">
+              FORBES<span>50</span>
+            </Link>
+            <p>
+              Independent reporting on the companies, people and ideas shaping
+              the global economy.
+            </p>
+            <div className="footer-socials">
+              <a href="https://www.linkedin.com" aria-label="LinkedIn">
+                <Linkedin size={16} />
+              </a>
+              <a href="https://www.instagram.com" aria-label="Instagram">
+                <Instagram size={16} />
+              </a>
+              <a href="https://www.youtube.com" aria-label="YouTube">
+                <Youtube size={16} />
+              </a>
+            </div>
+          </div>
+          <div className="site-footer__columns">
+            <div>
+              <p className="eyebrow">Explore</p>
+              <Link href="/business">Business</Link>
+              <Link href="/technology">Technology</Link>
+              <Link href="/finance">Finance</Link>
+              <Link href="/markets">Markets</Link>
+              <Link href="/leadership">Leadership</Link>
+              <Link href="/rankings">Rankings</Link>
+            </div>
+            <div>
+              <p className="eyebrow">Company</p>
+              <Link href="/about">About</Link>
+              <Link href="/contact">Contact</Link>
+              <Link href="/careers">Careers</Link>
+              <Link href="/newsroom">Newsroom</Link>
+              <Link href="/admin">Editorial CMS</Link>
+            </div>
+            <div>
+              <p className="eyebrow">Legal</p>
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
+              <Link href="/accessibility">Accessibility</Link>
+              <Link href="/corrections">Corrections</Link>
+              <Link href="/rss">RSS feed</Link>
+            </div>
+          </div>
+          <div className="footer-newsletter">
+            <p className="eyebrow">The FORBES50 Brief</p>
+            <h3>The week in business, markets and technology.</h3>
+            <form
+              onSubmit={event => {
+                event.preventDefault();
+                (
+                  event.currentTarget.elements.namedItem(
+                    "email"
+                  ) as HTMLInputElement
+                ).value = "";
+              }}
+            >
+              <div className="newsletter-input">
+                <Mail size={15} />
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="Email address"
+                  aria-label="Email address"
+                />
+                <button type="submit" aria-label="Subscribe">
+                  <ArrowUpRight size={16} />
+                </button>
+              </div>
+            </form>
+            <small>
+              By subscribing, you agree to our terms and privacy policy.
+            </small>
+          </div>
         </div>
-        <div className="container-wide site-footer__bottom"><span>© 2026 FORBES50 Media Group. Development edition.</span><span>Editorial standards · Do not reproduce without permission</span></div>
+        <div className="container-wide site-footer__bottom">
+          <span>© 2026 FORBES50 Media Group.</span>
+          <span>Editorial standards · Do not reproduce without permission</span>
+        </div>
       </footer>
     </div>
   );

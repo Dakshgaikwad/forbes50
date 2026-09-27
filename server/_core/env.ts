@@ -7,4 +7,10 @@ export const ENV = {
   isProduction: process.env.NODE_ENV === "production",
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
+  siteUrl: process.env.SITE_URL ?? "",
+  editorialFeedUrl: process.env.EDITORIAL_FEED_URL ?? "",
+  marketDataProvider: process.env.MARKET_DATA_PROVIDER ?? "none",
+  marketDataApiKey: process.env.MARKET_DATA_API_KEY ?? "",
+  marketDataBaseUrl: process.env.MARKET_DATA_BASE_URL ?? "",
+  newsletterProvider: process.env.NEWSLETTER_PROVIDER ?? "none",
 };

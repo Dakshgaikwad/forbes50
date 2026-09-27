@@ -1,39 +1,595 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Bookmark, Check, ChevronRight, Clock3, Copy, Facebook, Linkedin, Mail, Printer, Share2, Twitter, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Bookmark,
+  Check,
+  ChevronRight,
+  Clock3,
+  Copy,
+  Facebook,
+  Linkedin,
+  Mail,
+  Printer,
+  Share2,
+  Twitter,
+  UserRound,
+} from "lucide-react";
 import { Link, useLocation, useRoute } from "wouter";
 import ForbesShell from "@/components/ForbesShell";
-import { getStoriesByCategory, getStory, IMAGES, rankingMembers, stories } from "@/lib/content";
+import { getStoriesByCategory, IMAGES, rankingMembers, stories } from "@/lib/content";
+import { trpc } from "@/lib/trpc";
 
-function StoryMeta({ author, date, time }: { author: string; date: string; time: string }) { return <div className="story-meta"><span>{author}</span><span>·</span><span>{date}</span><span>·</span><span>{time}</span></div>; }
-function Image({ src, alt, className = "" }: { src: string; alt: string; className?: string }) { return <div className={`image-frame ${className}`}><img src={src} alt={alt} loading="eager" /></div>; }
+function StoryMeta({
+  author,
+  date,
+  time,
+}: {
+  author: string;
+  date: string;
+  time: string;
+}) {
+  return (
+    <div className="story-meta">
+      <span>{author}</span>
+      <span>·</span>
+      <span>{date}</span>
+      <span>·</span>
+      <span>{time}</span>
+    </div>
+  );
+}
+function Image({
+  src,
+  alt,
+  className = "",
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+}) {
+  return (
+    <div className={`image-frame ${className}`}>
+      <img src={src} alt={alt} loading="eager" />
+    </div>
+  );
+}
 
 export function ArticlePage() {
   const [, params] = useRoute<{ slug: string }>("/article/:slug");
-  const story = getStory(params?.slug);
+  const articleQuery = trpc.editorial.bySlug.useQuery(
+    { slug: params?.slug ?? "" },
+    { enabled: Boolean(params?.slug) }
+  );
+  const article = articleQuery.data;
+  if (articleQuery.isLoading)
+    return (
+      <ForbesShell>
+        <div className="utility-page container-narrow">
+          <p className="eyebrow">Article</p>
+          <h1>Loading article</h1>
+        </div>
+      </ForbesShell>
+    );
+  if (!article)
+    return (
+      <ForbesShell>
+        <div className="utility-page container-narrow">
+          <p className="eyebrow">404</p>
+          <h1>This story doesn&apos;t exist.</h1>
+          <p className="utility-page__dek">
+            The article may have moved, or it may not have been published.
+          </p>
+        </div>
+      </ForbesShell>
+    );
+  const story = {
+    id: String(article.article.id),
+    slug: article.article.slug,
+    category: article.category?.name ?? "News",
+    title: article.article.title,
+    summary: article.article.dek ?? article.article.subtitle ?? "",
+    author: article.author?.name ?? "Forbes50 newsroom",
+    date:
+      article.article.publishAt?.toLocaleDateString("en-US", {
+        dateStyle: "long",
+      }) ?? "",
+    time: "",
+    image: "",
+  };
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
-  return <ForbesShell><article className="article-page"><div className="article-header container-narrow"><Link href={`/${story.category.toLowerCase()}`} className="back-link"><ArrowLeft size={14} /> {story.category}</Link><p className="eyebrow">{story.category} <span className="development-label">Development story</span></p><h1>{story.title}</h1><p className="article-dek">{story.summary} This is a sample article architecture designed for a future editorial CMS.</p><div className="article-byline"><div className="author-avatar">{story.author.split(" ").map((part) => part[0]).join("")}</div><div><p>By <strong>{story.author}</strong></p><StoryMeta author="" date={story.date} time={story.time} /></div></div></div><div className="article-hero container-wide"><Image src={story.image} alt={`${story.category} editorial photograph`} /><p className="image-caption">Development image used for layout purposes. FORBES50 editorial photography caption will be supplied by the CMS.</p></div><div className="article-body-wrap"><aside className="article-share"><button aria-label="Save article" onClick={() => setSaved(!saved)} className={saved ? "is-active" : ""}><Bookmark size={18} fill={saved ? "currentColor" : "none"} /></button><button aria-label="Share article" onClick={() => { navigator.clipboard?.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 1600); }}><Share2 size={18} /></button><button aria-label="Print article" onClick={() => window.print()}><Printer size={18} /></button>{copied && <span className="share-tooltip">Link copied</span>}</aside><div className="article-body"><p className="article-lede">The next chapter of global business will be shaped as much by infrastructure as by invention. That shift is already changing how leaders think about advantage, resilience and the cost of scale.</p><p>Across industries, a new operating question is taking hold: what must a company own, understand or orchestrate to stay ahead when the tools of production are changing faster than the organizations built around them?</p><p>For the companies featured in this development edition, the answer is not a single technology. It is a system—a combination of talent, capital, data and institutional patience that compounds over time.</p><blockquote>“The differentiator is no longer access to the tool. It is the ability to make the tool part of how the business decides.”</blockquote><h2>From capability to consequence</h2><p>That distinction matters because adoption is moving from experimentation to operating rhythm. The strongest teams are building feedback loops between technical choices and commercial outcomes, measuring not only what a system can do but where it changes the shape of the business.</p><p>It is a pattern that will look different by sector. In manufacturing, it may mean fewer hand-offs between design and production. In financial services, it may mean a more granular view of risk. In software, it may mean that the scarce resource is no longer code but context.</p><div className="article-callout"><p className="eyebrow">Forbes50 point of view</p><p>Development content is illustrative. Live reporting, sources, charts and quoted material will be supplied through the publishing workflow.</p></div><h2>The long view</h2><p>Leaders who can hold that longer view will have an advantage. The rush to announce the next feature is giving way to a quieter competition: who can build the institution that keeps learning after the first wave of attention moves on?</p><p>The result is a more demanding definition of growth—and a more interesting one. The companies to watch are not only moving fast. They are becoming more legible to themselves.</p><div className="author-box"><div className="author-avatar author-avatar--large">{story.author.split(" ").map((part) => part[0]).join("")}</div><div><p className="eyebrow">Written by</p><h3>{story.author}</h3><p>Forbes50 development contributor covering technology, leadership and the economics of change.</p><Link href="/people/alex-morgan" className="text-link">View profile <ArrowUpRight size={14} /></Link></div></div></div></div><section className="related-stories container-wide section-rule-top"><div className="section-heading"><h2>Related stories</h2><Link href="/" className="text-link">More from FORBES50 <ArrowUpRight size={14} /></Link></div><div className="related-stories__grid">{stories.filter((item) => item.id !== story.id).slice(0, 3).map((item) => <Link href={`/article/${item.slug}`} key={item.id}><Image src={item.image} alt="" /><p className="eyebrow">{item.category}</p><h3>{item.title}</h3><StoryMeta author={item.author} date={item.date} time={item.time} /></Link>)}</div></section></article></ForbesShell>;
+  return (
+    <ForbesShell>
+      <article className="article-page">
+        <div className="article-header container-narrow">
+          <Link href={`/${story.category.toLowerCase()}`} className="back-link">
+            <ArrowLeft size={14} /> {story.category}
+          </Link>
+          <p className="eyebrow">{story.category}</p>
+          <h1>{story.title}</h1>
+          <p className="article-dek">{story.summary}</p>
+          <div className="article-byline">
+            <div className="author-avatar">
+              {story.author
+                .split(" ")
+                .map(part => part[0])
+                .join("")}
+            </div>
+            <div>
+              <p>
+                By <strong>{story.author}</strong>
+              </p>
+              <StoryMeta author="" date={story.date} time={story.time} />
+            </div>
+          </div>
+        </div>
+        <div className="article-hero container-wide">
+          <Image
+            src={story.image}
+            alt={`${story.category} editorial photograph`}
+          />
+          {article.article.imageCaption && <p className="image-caption">{article.article.imageCaption}</p>}
+        </div>
+        <div className="article-body-wrap">
+          <aside className="article-share">
+            <button
+              aria-label="Save article"
+              onClick={() => setSaved(!saved)}
+              className={saved ? "is-active" : ""}
+            >
+              <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
+            </button>
+            <button
+              aria-label="Share article"
+              onClick={() => {
+                navigator.clipboard?.writeText(window.location.href);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1600);
+              }}
+            >
+              <Share2 size={18} />
+            </button>
+            <button aria-label="Print article" onClick={() => window.print()}>
+              <Printer size={18} />
+            </button>
+            {copied && <span className="share-tooltip">Link copied</span>}
+          </aside>
+          <div className="article-body">
+            {article.article.body ? article.article.body.split(/\n{2,}/).map((paragraph, index) => <p className={index === 0 ? "article-lede" : undefined} key={`${article.article.id}-${index}`}>{paragraph}</p>) : <p className="article-lede">Article body is unavailable.</p>}
+            <div className="author-box">
+              <div className="author-avatar author-avatar--large">
+                {story.author
+                  .split(" ")
+                  .map(part => part[0])
+                  .join("")}
+              </div>
+              <div>
+                <p className="eyebrow">Written by</p>
+                <h3>{story.author}</h3>
+                {article.author?.bio && <p>{article.author.bio}</p>}
+                <Link href="/people/alex-morgan" className="text-link">
+                  View profile <ArrowUpRight size={14} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+        <section className="related-stories container-wide section-rule-top">
+          <div className="section-heading">
+            <h2>Related stories</h2>
+            <Link href="/" className="text-link">
+              More from FORBES50 <ArrowUpRight size={14} />
+            </Link>
+          </div>
+          <div className="related-stories__grid">
+            {stories
+              .filter(item => item.id !== story.id)
+              .slice(0, 3)
+              .map(item => (
+                <Link href={`/article/${item.slug}`} key={item.id}>
+                  <Image src={item.image} alt="" />
+                  <p className="eyebrow">{item.category}</p>
+                  <h3>{item.title}</h3>
+                  <StoryMeta
+                    author={item.author}
+                    date={item.date}
+                    time={item.time}
+                  />
+                </Link>
+              ))}
+          </div>
+        </section>
+      </article>
+    </ForbesShell>
+  );
 }
 
 export function CategoryPage() {
   const [, params] = useRoute<{ category: string }>("/:category");
-  const category = params?.category ? params.category.charAt(0).toUpperCase() + params.category.slice(1) : "Business";
+  const category = params?.category
+    ? params.category.charAt(0).toUpperCase() + params.category.slice(1)
+    : "Business";
   const categoryStories = getStoriesByCategory(category);
-  const visible = [...categoryStories, ...stories.filter((story) => !categoryStories.some((item) => item.id === story.id))];
-  return <ForbesShell><div className="category-page container-wide"><div className="category-header section-rule-bottom"><p className="eyebrow">FORBES50 newsroom</p><h1>{category}</h1><p>Reporting, analysis and perspective on the people, companies and ideas defining {category.toLowerCase()}.</p></div><section className="category-lead"><Link href={`/article/${visible[0].slug}`} className="category-lead__story"><Image src={visible[0].image} alt="" /><div><p className="eyebrow">{visible[0].category}</p><h2>{visible[0].title}</h2><p>{visible[0].summary}</p><StoryMeta author={visible[0].author} date={visible[0].date} time={visible[0].time} /></div></Link><div className="category-lead__side">{visible.slice(1, 4).map((story) => <Link href={`/article/${story.slug}`} key={story.id}><p className="eyebrow">{story.category}</p><h3>{story.title}</h3><StoryMeta author={story.author} date={story.date} time={story.time} /></Link>)}</div></section><section className="category-latest section-rule-top"><div className="section-heading"><div><p className="eyebrow">The latest</p><h2>More {category}</h2></div><span className="category-count">{visible.length} development stories</span></div><div className="category-story-grid">{[...visible, ...stories].slice(0, 6).map((story, index) => <Link href={`/article/${story.slug}`} className={`category-story-card ${index === 0 ? "category-story-card--wide" : ""}`} key={`${story.id}-${index}`}><Image src={story.image} alt="" /><div><p className="eyebrow">{story.category}</p><h3>{story.title}</h3><p>{story.summary}</p><StoryMeta author={story.author} date={story.date} time={story.time} /></div></Link>)}</div></section><section className="category-trending section-rule-top"><div className="section-heading"><h2>Trending in {category}</h2><Link href="/" className="text-link">Back to home <ArrowUpRight size={14} /></Link></div><div className="trending-list">{stories.slice(0, 4).map((story, index) => <Link href={`/article/${story.slug}`} className="trending-row" key={story.id}><span className="trending-row__number">0{index + 1}</span><div><h3>{story.title}</h3><span>{story.category} · {story.time}</span></div><ChevronRight size={16} /></Link>)}</div></section></div></ForbesShell>;
+  const visible = [
+    ...categoryStories,
+    ...stories.filter(
+      story => !categoryStories.some(item => item.id === story.id)
+    ),
+  ];
+  return (
+    <ForbesShell>
+      <div className="category-page container-wide">
+        <div className="category-header section-rule-bottom">
+          <p className="eyebrow">FORBES50 newsroom</p>
+          <h1>{category}</h1>
+          <p>
+            Reporting, analysis and perspective on the people, companies and
+            ideas defining {category.toLowerCase()}.
+          </p>
+        </div>
+        <section className="category-lead">
+          <Link
+            href={`/article/${visible[0].slug}`}
+            className="category-lead__story"
+          >
+            <Image src={visible[0].image} alt="" />
+            <div>
+              <p className="eyebrow">{visible[0].category}</p>
+              <h2>{visible[0].title}</h2>
+              <p>{visible[0].summary}</p>
+              <StoryMeta
+                author={visible[0].author}
+                date={visible[0].date}
+                time={visible[0].time}
+              />
+            </div>
+          </Link>
+          <div className="category-lead__side">
+            {visible.slice(1, 4).map(story => (
+              <Link href={`/article/${story.slug}`} key={story.id}>
+                <p className="eyebrow">{story.category}</p>
+                <h3>{story.title}</h3>
+                <StoryMeta
+                  author={story.author}
+                  date={story.date}
+                  time={story.time}
+                />
+              </Link>
+            ))}
+          </div>
+        </section>
+        <section className="category-latest section-rule-top">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">The latest</p>
+              <h2>More {category}</h2>
+            </div>
+            <span className="category-count">
+              {visible.length} stories
+            </span>
+          </div>
+          <div className="category-story-grid">
+            {[...visible, ...stories].slice(0, 6).map((story, index) => (
+              <Link
+                href={`/article/${story.slug}`}
+                className={`category-story-card ${index === 0 ? "category-story-card--wide" : ""}`}
+                key={`${story.id}-${index}`}
+              >
+                <Image src={story.image} alt="" />
+                <div>
+                  <p className="eyebrow">{story.category}</p>
+                  <h3>{story.title}</h3>
+                  <p>{story.summary}</p>
+                  <StoryMeta
+                    author={story.author}
+                    date={story.date}
+                    time={story.time}
+                  />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+        <section className="category-trending section-rule-top">
+          <div className="section-heading">
+            <h2>Trending in {category}</h2>
+            <Link href="/" className="text-link">
+              Back to home <ArrowUpRight size={14} />
+            </Link>
+          </div>
+          <div className="trending-list">
+            {stories.slice(0, 4).map((story, index) => (
+              <Link
+                href={`/article/${story.slug}`}
+                className="trending-row"
+                key={story.id}
+              >
+                <span className="trending-row__number">0{index + 1}</span>
+                <div>
+                  <h3>{story.title}</h3>
+                  <span>
+                    {story.category} · {story.time}
+                  </span>
+                </div>
+                <ChevronRight size={16} />
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
+    </ForbesShell>
+  );
 }
 
 export function RankingPage() {
-  return <ForbesShell><div className="ranking-page container-wide"><div className="ranking-header section-rule-bottom"><div><p className="eyebrow">FORBES50 lists · Development edition</p><h1>50 Under 50</h1><p>The builders, operators and investors shaping the next chapter of the global economy.</p></div><div className="ranking-header__meta"><span>Edition</span><strong>2026</strong><span>Status</span><strong>Sample list</strong></div></div><div className="ranking-intro"><p>This development ranking demonstrates the future list architecture: methodology, editorial notes, members, categories and related profiles. Names, companies and metrics shown below are fictional placeholders.</p><Link href="/about" className="text-link">Read the methodology <ArrowUpRight size={14} /></Link></div><div className="ranking-table-wrap"><div className="ranking-table-head"><span>Rank</span><span>Name</span><span>Company</span><span>Role</span><span>Category</span><span>Metric</span></div>{rankingMembers.map((member) => <Link href="/people/alex-morgan" className="ranking-row" key={member.rank}><span className="ranking-row__rank">{member.rank}</span><div className="ranking-row__person"><div className="ranking-portrait"><img src={member.image} alt="" /></div><strong>{member.name}</strong></div><span>{member.company}</span><span>{member.role}</span><span>{member.category}</span><span className="ranking-metric">{member.metric}</span><ArrowUpRight size={15} /></Link>)}</div><div className="ranking-note"><span className="development-label">Development data</span><p>Rankings, memberships and metrics are sample content only and do not represent an official real-world FORBES50 list.</p></div></div></ForbesShell>;
+  return (
+    <ForbesShell>
+      <div className="ranking-page container-wide">
+        <div className="ranking-header section-rule-bottom">
+          <div>
+            <p className="eyebrow">FORBES50 lists</p>
+            <h1>50 Under 50</h1>
+            <p>
+              The builders, operators and investors shaping the next chapter of
+              the global economy.
+            </p>
+          </div>
+          <div className="ranking-header__meta">
+            <span>Edition</span>
+            <strong>2026</strong>
+            <span>Status</span>
+            <strong>Not published</strong>
+          </div>
+        </div>
+        <div className="ranking-intro">
+          <p>Rankings will appear here when an authorized editorial list is published.</p>
+          <Link href="/about" className="text-link">
+            Read the methodology <ArrowUpRight size={14} />
+          </Link>
+        </div>
+        <div className="ranking-table-wrap">
+          <div className="ranking-table-head">
+            <span>Rank</span>
+            <span>Name</span>
+            <span>Company</span>
+            <span>Role</span>
+            <span>Category</span>
+            <span>Metric</span>
+          </div>
+          {rankingMembers.map(member => (
+            <Link
+              href="/people/alex-morgan"
+              className="ranking-row"
+              key={member.rank}
+            >
+              <span className="ranking-row__rank">{member.rank}</span>
+              <div className="ranking-row__person">
+                <div className="ranking-portrait">
+                  <img src={member.image} alt="" />
+                </div>
+                <strong>{member.name}</strong>
+              </div>
+              <span>{member.company}</span>
+              <span>{member.role}</span>
+              <span>{member.category}</span>
+              <span className="ranking-metric">{member.metric}</span>
+              <ArrowUpRight size={15} />
+            </Link>
+          ))}
+        </div>
+        <div className="ranking-note">
+          <span className="development-label">Unpublished</span>
+          <p>
+            No ranking data is currently published.
+          </p>
+        </div>
+      </div>
+    </ForbesShell>
+  );
 }
 
-export function ProfilePage({ type = "person" }: { type?: "person" | "company" }) {
+export function ProfilePage({
+  type = "person",
+}: {
+  type?: "person" | "company";
+}) {
   const company = type === "company";
-  return <ForbesShell><div className="profile-page container-wide"><Link href="/" className="back-link"><ArrowLeft size={14} /> Back to FORBES50</Link><div className="profile-header"><div className="profile-header__portrait"><img src={company ? IMAGES.fab : IMAGES.leader2} alt="" /></div><div><p className="eyebrow">{company ? "Company profile · Development" : "People · Development profile"}</p><h1>{company ? "Nova Systems" : "Sofia Laurent"}</h1><p className="profile-header__role">{company ? "Advanced technology · Singapore" : "Managing Partner, Cinder Capital"}</p><p className="profile-header__bio">{company ? "Nova Systems builds the systems that help industrial teams see, plan and adapt in real time." : "An investor and operator focused on the long arc of technology, infrastructure and global markets."}</p></div></div><div className="profile-layout"><div><section className="profile-section"><p className="eyebrow">Overview</p><h2>{company ? "A company built around useful intelligence." : "The discipline behind the next cycle."}</h2><p>Profile pages give the editorial team a structured place to connect biography, leadership, stories, interviews, companies and ranking appearances without duplicating content.</p><p>This sample profile is ready for CMS-managed fields, related articles and future schema markup.</p></section><section className="profile-section section-rule-top"><div className="section-heading"><h2>Latest stories</h2><Link className="text-link" href="/">View all <ArrowUpRight size={14} /></Link></div><div className="profile-stories">{stories.slice(0, 3).map((story) => <Link href={`/article/${story.slug}`} key={story.id}><p className="eyebrow">{story.category}</p><h3>{story.title}</h3><StoryMeta author={story.author} date={story.date} time={story.time} /></Link>)}</div></section></div><aside className="profile-aside"><p className="eyebrow">At a glance</p><dl><dt>{company ? "Industry" : "Focus"}</dt><dd>{company ? "Industrial technology" : "Technology & finance"}</dd><dt>{company ? "Location" : "Company"}</dt><dd>{company ? "Singapore" : "Cinder Capital"}</dd><dt>{company ? "Founded" : "Role"}</dt><dd>{company ? "Development data" : "Managing partner"}</dd></dl><Link href="/rankings" className="text-link">See ranking appearances <ArrowUpRight size={14} /></Link></aside></div></div></ForbesShell>;
+  return (
+    <ForbesShell>
+      <div className="profile-page container-wide">
+        <Link href="/" className="back-link">
+          <ArrowLeft size={14} /> Back to FORBES50
+        </Link>
+        <div className="profile-header">
+          <div className="profile-header__portrait">
+            <img src={company ? IMAGES.fab : IMAGES.leader2} alt="" />
+          </div>
+          <div>
+            <p className="eyebrow">
+              {company
+                ? "Company profile"
+                : "People profile"}
+            </p>
+            <h1>{company ? "Nova Systems" : "Sofia Laurent"}</h1>
+            <p className="profile-header__role">
+              {company
+                ? "Advanced technology · Singapore"
+                : "Managing Partner, Cinder Capital"}
+            </p>
+            <p className="profile-header__bio">
+              {company
+                ? "Nova Systems builds the systems that help industrial teams see, plan and adapt in real time."
+                : "An investor and operator focused on the long arc of technology, infrastructure and global markets."}
+            </p>
+          </div>
+        </div>
+        <div className="profile-layout">
+          <div>
+            <section className="profile-section">
+              <p className="eyebrow">Overview</p>
+              <h2>
+                {company
+                  ? "A company built around useful intelligence."
+                  : "The discipline behind the next cycle."}
+              </h2>
+              <p>
+                Profile pages give the editorial team a structured place to
+                connect biography, leadership, stories, interviews, companies
+                and ranking appearances without duplicating content.
+              </p>
+              <p>
+                This profile is available when authorized entity data is published.
+              </p>
+            </section>
+            <section className="profile-section section-rule-top">
+              <div className="section-heading">
+                <h2>Latest stories</h2>
+                <Link className="text-link" href="/">
+                  View all <ArrowUpRight size={14} />
+                </Link>
+              </div>
+              <div className="profile-stories">
+                {stories.slice(0, 3).map(story => (
+                  <Link href={`/article/${story.slug}`} key={story.id}>
+                    <p className="eyebrow">{story.category}</p>
+                    <h3>{story.title}</h3>
+                    <StoryMeta
+                      author={story.author}
+                      date={story.date}
+                      time={story.time}
+                    />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          </div>
+          <aside className="profile-aside">
+            <p className="eyebrow">At a glance</p>
+            <dl>
+              <dt>{company ? "Industry" : "Focus"}</dt>
+              <dd>
+                {company ? "Industrial technology" : "Technology & finance"}
+              </dd>
+              <dt>{company ? "Location" : "Company"}</dt>
+              <dd>{company ? "Singapore" : "Cinder Capital"}</dd>
+              <dt>{company ? "Founded" : "Role"}</dt>
+              <dd>{company ? "Not published" : "Managing partner"}</dd>
+            </dl>
+            <Link href="/rankings" className="text-link">
+              See ranking appearances <ArrowUpRight size={14} />
+            </Link>
+          </aside>
+        </div>
+      </div>
+    </ForbesShell>
+  );
 }
 
-export function UtilityPage({ title, eyebrow, description, kind = "standard" }: { title: string; eyebrow: string; description: string; kind?: "standard" | "account" | "subscription" }) {
+export function UtilityPage({
+  title,
+  eyebrow,
+  description,
+  kind = "standard",
+}: {
+  title: string;
+  eyebrow: string;
+  description: string;
+  kind?: "standard" | "account" | "subscription";
+}) {
   const [submitted, setSubmitted] = useState(false);
   const [, navigate] = useLocation();
-  return <ForbesShell><div className={`utility-page container-narrow ${kind === "subscription" ? "utility-page--subscription" : ""}`}><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="utility-page__dek">{description}</p>{kind === "subscription" ? <div className="plans"><div className="plan"><p className="eyebrow">Digital access</p><h2>Reader</h2><div className="plan-price">$0 <span>/ development edition</span></div><ul><li><Check size={15} /> Full newsroom preview</li><li><Check size={15} /> The FORBES50 Brief</li><li><Check size={15} /> Save articles</li></ul><button className="button button--dark" onClick={() => setSubmitted(true)}>{submitted ? "Interest noted" : "Join development list"}</button></div><div className="plan plan--dark"><p className="eyebrow">Future access</p><h2>FORBES50+</h2><div className="plan-price">Coming soon</div><ul><li><Check size={15} /> Member-only analysis</li><li><Check size={15} /> Events and briefings</li><li><Check size={15} /> No payment processing yet</li></ul><button className="button button--light" onClick={() => setSubmitted(true)}>{submitted ? "Interest noted" : "Register interest"}</button></div></div> : kind === "account" ? <div className="utility-card"><div className="utility-card__icon"><UserRound size={24} /></div><h2>Sign in to your FORBES50 account</h2><p>Save stories, manage newsletters and build a private reading list. Authentication is wired for the future Manus account flow.</p><button className="button button--dark" onClick={() => navigate("/login")}>Continue to sign in <ArrowUpRight size={15} /></button><Link href="/register" className="text-link">Create an account <ArrowUpRight size={14} /></Link></div> : <div className="utility-card"><p className="eyebrow">Editorial architecture</p><h2>A quiet place for the next step.</h2><p>This route is intentionally kept simple while the connected publishing, newsletter and account systems are configured.</p><Link href="/" className="button button--dark">Return to FORBES50 <ArrowUpRight size={15} /></Link></div>}</div></ForbesShell>;
+  return (
+    <ForbesShell>
+      <div
+        className={`utility-page container-narrow ${kind === "subscription" ? "utility-page--subscription" : ""}`}
+      >
+        <p className="eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+        <p className="utility-page__dek">{description}</p>
+        {kind === "subscription" ? (
+          <div className="plans">
+            <div className="plan">
+              <p className="eyebrow">Digital access</p>
+              <h2>Reader</h2>
+              <div className="plan-price">
+                $0 <span>/ digital access</span>
+              </div>
+              <ul>
+                <li>
+                  <Check size={15} /> Full newsroom preview
+                </li>
+                <li>
+                  <Check size={15} /> The FORBES50 Brief
+                </li>
+                <li>
+                  <Check size={15} /> Save articles
+                </li>
+              </ul>
+              <button
+                className="button button--dark"
+                onClick={() => setSubmitted(true)}
+              >
+                {submitted ? "Interest noted" : "Register interest"}
+              </button>
+            </div>
+            <div className="plan plan--dark">
+              <p className="eyebrow">Future access</p>
+              <h2>FORBES50+</h2>
+              <div className="plan-price">Coming soon</div>
+              <ul>
+                <li>
+                  <Check size={15} /> Member-only analysis
+                </li>
+                <li>
+                  <Check size={15} /> Events and briefings
+                </li>
+                <li>
+                  <Check size={15} /> No payment processing yet
+                </li>
+              </ul>
+              <button
+                className="button button--light"
+                onClick={() => setSubmitted(true)}
+              >
+                {submitted ? "Interest noted" : "Register interest"}
+              </button>
+            </div>
+          </div>
+        ) : kind === "account" ? (
+          <div className="utility-card">
+            <div className="utility-card__icon">
+              <UserRound size={24} />
+            </div>
+            <h2>Sign in to your FORBES50 account</h2>
+            <p>
+              Save stories, manage newsletters and build a private reading list.
+              Authentication is wired for the future Manus account flow.
+            </p>
+            <button
+              className="button button--dark"
+              onClick={() => navigate("/login")}
+            >
+              Continue to sign in <ArrowUpRight size={15} />
+            </button>
+            <Link href="/register" className="text-link">
+              Create an account <ArrowUpRight size={14} />
+            </Link>
+          </div>
+        ) : (
+          <div className="utility-card">
+            <p className="eyebrow">Editorial architecture</p>
+            <h2>A quiet place for the next step.</h2>
+            <p>
+              This route is intentionally kept simple while the connected
+              publishing, newsletter and account systems are configured.
+            </p>
+            <Link href="/" className="button button--dark">
+              Return to FORBES50 <ArrowUpRight size={15} />
+            </Link>
+          </div>
+        )}
+      </div>
+    </ForbesShell>
+  );
 }

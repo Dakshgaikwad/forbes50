@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>FORBES50 — Development Edition</title>
+    <title>FORBES50</title>
     <link>https://forbes50.com/</link>
     <description>Independent reporting on the companies, people and ideas shaping the global economy.</description>
-    <item>
-      <title>AI Infrastructure Is Becoming the New Competitive Advantage</title>
-      <link>https://forbes50.com/article/ai-infrastructure-new-competitive-advantage</link>
-      <description>Development sample story.</description>
-    </item>
   </channel>
 </rss>

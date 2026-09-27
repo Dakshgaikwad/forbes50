@@ -1,7 +1,9 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { adminProcedure, publicProcedure, router } from "./_core/trpc";
+import { z } from "zod";
+import * as db from "./db";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -15,6 +17,33 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
+  }),
+
+  editorial: router({
+    latest: publicProcedure.query(() => db.listPublishedArticles()),
+    bySlug: publicProcedure.input(z.object({ slug: z.string().min(1).max(220) })).query(({ input }) => db.getPublishedArticleBySlug(input.slug)),
+    search: publicProcedure.input(z.object({ term: z.string().trim().min(1).max(120) })).query(({ input }) => db.searchPublishedArticles(input.term)),
+    create: adminProcedure.input(z.object({
+      slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+      title: z.string().trim().min(1).max(300),
+      subtitle: z.string().optional(),
+      dek: z.string().optional(),
+      body: z.string().optional(),
+      contentType: z.enum(["news", "analysis", "interview", "opinion", "profile", "ranking", "review", "sponsored", "partner", "press_release"]).default("analysis"),
+      authorId: z.number().int().positive().optional(),
+      categoryId: z.number().int().positive().optional(),
+      heroMediaId: z.number().int().positive().optional(),
+      additionalImages: z.unknown().optional(),
+      imageCaption: z.string().optional(),
+      imageCredit: z.string().max(300).optional(),
+      seoTitle: z.string().max(300).optional(),
+      seoDescription: z.string().optional(),
+      canonicalUrl: z.string().url().optional(),
+      socialImageUrl: z.string().url().optional(),
+      publishAt: z.coerce.date().optional(),
+    })).mutation(({ input }) => db.createArticle({ ...input, status: "draft" })),
+    update: adminProcedure.input(z.object({ id: z.number().int().positive(), values: z.record(z.string(), z.unknown()) })).mutation(({ input }) => db.updateArticle(input.id, input.values as Partial<typeof import("../drizzle/schema").articles.$inferInsert>)),
+    setStatus: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["draft", "review", "approved", "scheduled", "published", "archived"]) })).mutation(({ input }) => db.setArticleStatus(input.id, input.status)),
   }),
 
   // TODO: add feature routers here, e.g.
