@@ -66,32 +66,45 @@ export const appRouter = router({
   }),
 
   subscription: router({
-    createOrder: publicProcedure
-      .input(z.object({ planId: z.string(), amount: z.number() }))
+    simulateCheckout: publicProcedure
+      .input(z.object({
+        plan: z.string(),
+        amount: z.number(),
+        paymentMethod: z.string(),
+      }))
       .mutation(async ({ input, ctx }) => {
         if (!ctx.user) throw new Error("Must be logged in");
-        const { createSubscriptionOrder } = await import("./cashfree");
-        const order = await createSubscriptionOrder(
-          ctx.user.openId,
-          ctx.user.email || "guest@example.com",
-          "9999999999",
-          input.planId,
-          input.amount
-        );
-        return { paymentSessionId: order.payment_session_id, orderId: order.order_id };
-      }),
-    verifyOrder: publicProcedure
-      .input(z.object({ orderId: z.string() }))
-      .mutation(async ({ input, ctx }) => {
-        if (!ctx.user) throw new Error("Must be logged in");
-        const { verifyOrder } = await import("./cashfree");
-        const orderData = await verifyOrder(input.orderId);
-        if (orderData.order_status === "PAID") {
-          // Update database
-          // For now, this is hardcoded to premium since we only have one test tier
-          // await db.updateUserRole(ctx.user.id, "subscriber");
-        }
-        return { status: orderData.order_status };
+
+        // Simulate database state updates for checkout success
+        await db.upsertSubscription({
+          userId: ctx.user.id,
+          provider: "simulation",
+          providerSubscriptionId: `sim_${Date.now()}`,
+          plan: input.plan,
+          status: "active",
+        });
+
+        // Insert audit log to act as simulated transaction log
+        await db.insertAuditLog({
+          actorId: ctx.user.id,
+          action: "SIMULATED_CHECKOUT",
+          entityType: "subscription",
+          entityId: 0, // Placeholder
+          after: {
+            plan: input.plan,
+            amount: input.amount,
+            paymentMethod: input.paymentMethod,
+            paymentMode: "simulation",
+            paymentStatus: "simulated_success",
+            orderId: `FORBES50-DEMO-${Date.now()}`
+          }
+        });
+
+        return { 
+          status: "simulated_success", 
+          orderId: `FORBES50-DEMO-${Date.now()}`,
+          plan: input.plan 
+        };
       }),
   }),
 });

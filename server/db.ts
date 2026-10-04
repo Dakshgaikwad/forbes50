@@ -1,7 +1,7 @@
 import { and, desc, eq, like, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { InsertUser, articles, articleTags, authors, categories, media, newsletters, tags, users } from "../drizzle/schema";
+import { InsertUser, articles, articleTags, authors, categories, media, newsletters, tags, users, subscriptions, auditLogs } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -264,3 +264,21 @@ export async function upsertNewsletterSubscriber(input: {
   return { success: true, id: result[0]?.id };
 }
 
+
+export async function upsertSubscription(input: typeof subscriptions.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  
+  const existing = await db.select().from(subscriptions).where(eq(subscriptions.userId, input.userId!));
+  if (existing.length > 0) {
+    await db.update(subscriptions).set({ ...input, updatedAt: new Date() }).where(eq(subscriptions.userId, input.userId!));
+  } else {
+    await db.insert(subscriptions).values(input);
+  }
+}
+
+export async function insertAuditLog(input: typeof auditLogs.$inferInsert) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  await db.insert(auditLogs).values(input);
+}

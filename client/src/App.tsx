@@ -7,6 +7,7 @@ import Home from "./pages/Home";
 import AdminPage from "./pages/Admin";
 import { ArticlePage, CategoryPage, ProfilePage, RankingPage, UtilityPage } from "./pages/EditorialPages";
 import { AuthPage, AccountPage } from "./pages/AuthPages";
+import CheckoutPage from "./pages/CheckoutPage";
 
 // Full editorial IA — all category routes
 const categories = [
@@ -31,7 +32,7 @@ function Router() {
     <Route path="/signup" component={() => <AuthPage mode="signup" />} />
     <Route path="/register" component={() => <AuthPage mode="signup" />} />
     <Route path="/forgot-password" component={() => <AuthPage mode="forgot" />} />
-    <Route path="/subscription" component={() => <UtilityPage eyebrow="Membership" title="A sharper view of what comes next." description="Subscription access will be available when payment processing is configured." kind="subscription" />} />
+    <Route path="/subscription" component={CheckoutPage} />
     <Route path="/admin" component={AdminPage} />
     {categories.map((category) => <Route key={category} path={`/${category}`} component={CategoryPage} />)}
     <Route path="/404" component={() => <UtilityPage eyebrow="404" title="This story doesn't exist." description="The page you are looking for may have moved, or it may not have been published yet." />} />
