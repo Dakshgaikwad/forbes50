@@ -22,9 +22,22 @@ export default function ForbesShell({ children }: ForbesShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [compact, setCompact] = useState(false);
   const latestQuery = trpc.editorial.latest.useQuery();
+  
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedSearch(searchTerm), 300);
+    return () => clearTimeout(handler);
+  }, [searchTerm]);
+
+  const searchQuery = trpc.editorial.search.useQuery(
+    { term: debouncedSearch },
+    { enabled: debouncedSearch.length > 0 }
+  );
+
   const stories = latestQuery.data ?? [];
+  const searchStories = searchQuery.data ?? [];
 
   useEffect(() => {
     const onScroll = () => setCompact(window.scrollY > 34);
@@ -50,20 +63,11 @@ export default function ForbesShell({ children }: ForbesShellProps) {
     setMenuOpen(false);
     setSearchOpen(false);
     setSearchTerm("");
+    setDebouncedSearch("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [location]);
 
-  const results = useMemo(() => {
-    const term = searchTerm.trim().toLowerCase();
-    if (!term) return stories.slice(0, 4);
-    return stories
-      .filter(({ article, category, author }) =>
-        `${article.title} ${category?.name ?? ""} ${author?.name ?? ""}`
-          .toLowerCase()
-          .includes(term)
-      )
-      .slice(0, 5);
-  }, [searchTerm, stories]);
+  const results = debouncedSearch.trim() ? searchStories.slice(0, 5) : stories.slice(0, 4);
 
   return (
     <div className="site-shell">
@@ -71,8 +75,10 @@ export default function ForbesShell({ children }: ForbesShellProps) {
         <div className="utility-bar">
           <div className="container-wide utility-bar__inner">
             <span>{new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</span>
-            <span className="utility-bar__signal">
-              <i /> Markets delayed · Data unavailable
+            {/* Market data integration requires a legitimate provider (e.g. Polygon.io, AlphaVantage) */}
+            {/* Provide MARKET_DATA_API_KEY environment variable to enable this module. */}
+            <span className="utility-bar__signal" style={{ opacity: 0.6 }}>
+              Market data configuration pending
             </span>
             <nav aria-label="Utility navigation">
               <Link href="/markets">Markets</Link>

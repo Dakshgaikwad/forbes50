@@ -1,4 +1,4 @@
-import {
+﻿import {
   ArrowUpRight,
   Bookmark,
   ChevronRight,
@@ -48,7 +48,7 @@ function StoryMeta({
   return (
     <div className={`story-meta ${dark ? "story-meta--dark" : ""}`}>
       <span>{story.author}</span>
-      <span>·</span>
+      <span>Â·</span>
       <span>{story.time}</span>
     </div>
   );
@@ -76,34 +76,7 @@ export default function Home() {
   const technologyFeature = stories[1] ?? lead;
   return (
     <ForbesShell>
-      <div className="market-ticker" aria-label="Market data unavailable">
-        <div className="container-wide market-ticker__inner">
-          <span className="market-ticker__label">
-            <TrendingUp size={14} /> Market snapshot
-          </span>
-          <div className="market-ticker__items">
-            <span>
-              S&amp;P 500 <b>Delayed</b>
-            </span>
-            <span>
-              NASDAQ <b>Delayed</b>
-            </span>
-            <span>
-              DOW <b>Delayed</b>
-            </span>
-            <span>
-              GOLD <b>Unavailable</b>
-            </span>
-            <span>
-              OIL <b>Unavailable</b>
-            </span>
-            <span>
-              BTC <b>Unavailable</b>
-            </span>
-          </div>
-          <span className="market-ticker__note">Feed unavailable</span>
-        </div>
-      </div>
+      {/* Market data provider integration pending. Configure MARKET_DATA_API_KEY to enable ticker. */}
       <div className="container-wide homepage">
         <section className="homepage-intro">
           <div>
@@ -173,7 +146,7 @@ export default function Home() {
                 <div>
                   <h3>{item.title}</h3>
                   <span>
-                    {item.category} · {item.time} read
+                    {item.category} Â· {item.time} read
                   </span>
                 </div>
                 <ChevronRight size={17} />
@@ -251,27 +224,7 @@ export default function Home() {
               Explore finance <ArrowUpRight size={15} />
             </Link>
           </div>
-          <div className="finance-snapshot">
-            <div className="finance-snapshot__head">
-              <span>Markets snapshot</span>
-              <span className="status-dot">
-                <i /> Delayed data
-              </span>
-            </div>
-            {[
-              "S&P 500",
-              "NASDAQ Composite",
-              "EUR / USD",
-              "Gold",
-              "Bitcoin",
-            ].map(label => (
-              <div className="finance-row" key={label}>
-                <span>{label}</span>
-                <b>—</b>
-                <small>Unavailable</small>
-              </div>
-            ))}
-          </div>
+          {/* Market snapshot requires a real data provider. Configure MARKET_DATA_API_KEY. */}
           <Image
             src={IMAGES.markets}
             alt="Global financial district"

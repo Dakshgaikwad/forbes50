@@ -32,9 +32,9 @@ function StoryMeta({
   return (
     <div className="story-meta">
       <span>{author}</span>
-      <span>·</span>
+      <span>Â·</span>
       <span>{date}</span>
-      <span>·</span>
+      <span>Â·</span>
       <span>{time}</span>
     </div>
   );
@@ -313,7 +313,7 @@ export function CategoryPage() {
                 <div>
                   <h3>{story.title}</h3>
                   <span>
-                    {story.category} · {story.time}
+                    {story.category} Â· {story.time}
                   </span>
                 </div>
                 <ChevronRight size={16} />
@@ -406,7 +406,7 @@ export function ProfilePage({
   const latestQuery = trpc.editorial.latest.useQuery();
   const stories = (latestQuery.data ?? []).map(mapEditorialStory);
 
-  // Daksh Sagar Gaikwad — facts drawn only from the uploaded poster/authorized source material
+  // Daksh Sagar Gaikwad â€” facts drawn only from the uploaded poster/authorized source material
   const isDaksh = resolvedSlug === "daksh-sagar-gaikwad";
 
   return (
@@ -425,15 +425,15 @@ export function ProfilePage({
           </div>
           <div>
             <p className="eyebrow">
-              {isDaksh ? "Entrepreneurship · Special Profile" : company ? "Company profile" : "People profile"}
+              {isDaksh ? "Entrepreneurship Â· Special Profile" : company ? "Company profile" : "People profile"}
             </p>
             <h1>{isDaksh ? "Daksh Sagar Gaikwad" : company ? "Company Profile" : "People Profile"}</h1>
             <p className="profile-header__role">
               {isDaksh
                 ? "Co-Founder & Founding Engineer, Cytheia"
                 : company
-                ? "Industry · Location"
-                : "Role · Organization"}
+                ? "Industry Â· Location"
+                : "Role Â· Organization"}
             </p>
             <p className="profile-header__bio">
               {isDaksh
@@ -457,7 +457,7 @@ export function ProfilePage({
                     and applied electronics, with collaborative projects alongside teams at IIT Bombay and IIT Delhi.
                   </p>
                   <p>
-                    Gaikwad represents a new generation of Indian builders — those who move fluidly between the academic
+                    Gaikwad represents a new generation of Indian builders â€” those who move fluidly between the academic
                     and the applied, treating the classroom as a launchpad rather than a destination. His focus: solving
                     real problems through technology and contributing to global impact from an early stage.
                   </p>
@@ -501,7 +501,7 @@ export function ProfilePage({
                   <h2>
                     {company
                       ? "A company built around useful intelligence."
-                      : "Profile awaiting authorized content."}
+                      : "Profile available when authorized entity data is published."}
                   </h2>
                   <p>
                     Profile pages connect biography, leadership, stories, interviews, companies and ranking
@@ -537,24 +537,24 @@ export function ProfilePage({
               {isDaksh ? (
                 <>
                   <dt>Focus</dt>
-                  <dd>AI · Electronics · Innovation</dd>
+                  <dd>AI Â· Electronics Â· Innovation</dd>
                   <dt>Company</dt>
                   <dd>Cytheia</dd>
                   <dt>Role</dt>
                   <dd>Co-Founder & Founding Engineer</dd>
                   <dt>Collaborations</dt>
-                  <dd>IIT Bombay · IIT Delhi</dd>
+                  <dd>IIT Bombay Â· IIT Delhi</dd>
                   <dt>Category</dt>
                   <dd>Student Entrepreneur</dd>
                 </>
               ) : (
                 <>
                   <dt>{company ? "Industry" : "Focus"}</dt>
-                  <dd>Awaiting authorized data</dd>
+                  <dd>Not published</dd>
                   <dt>{company ? "Location" : "Company"}</dt>
-                  <dd>Awaiting authorized data</dd>
+                  <dd>Not published</dd>
                   <dt>{company ? "Founded" : "Role"}</dt>
-                  <dd>Awaiting authorized data</dd>
+                  <dd>Not published</dd>
                 </>
               )}
             </dl>
@@ -647,13 +647,14 @@ export function UtilityPage({
             <h2>Sign in to your FORBES50 account</h2>
             <p>
               Save stories, manage newsletters and build a private reading list.
-              Authentication is wired for the future Manus account flow.
+              Authentication requires an active identity provider.
             </p>
+            {/* Supabase Auth integration pending. Set SUPABASE_URL and SUPABASE_ANON_KEY to enable authentication. */}
             <button
               className="button button--dark"
-              onClick={() => navigate("/login")}
+              disabled
             >
-              Continue to sign in <ArrowUpRight size={15} />
+              Sign in unavailable <ArrowUpRight size={15} />
             </button>
             <Link href="/register" className="text-link">
               Create an account <ArrowUpRight size={14} />

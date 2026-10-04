@@ -3,7 +3,6 @@ import express from "express";
 import { createServer } from "http";
 import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
@@ -37,15 +36,26 @@ async function startServer() {
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
-  registerOAuthRoutes(app);
   app.get("/robots.txt", (_req, res) => {
     const siteUrl = ENV.siteUrl || "https://forbes50.com";
-    res.type("text/plain").send(`User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`);
+    res.type("text/plain").send(`User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /login
+Disallow: /api/
+Sitemap: ${siteUrl}/sitemap.xml
+`);
   });
   app.get("/sitemap.xml", async (_req, res) => {
     const siteUrl = ENV.siteUrl || "https://forbes50.com";
     const entities = await db.listPublishedSiteEntities();
-    const urls = ["", ...entities.categories.map(item => item.slug), ...entities.articles.map(item => `article/${item.slug}`)].map(path => `<url><loc>${siteUrl}/${path}</loc></url>`).join("");
+    const categories = ["business", "entrepreneurship", "billionaires", "money", "innovation", "technology", "leadership", "lifestyle", "real-estate", "education", "healthcare", "ai", "careers", "politics", "reviews", "lists", "advisor", "digital-assets", "games", "newsletters", "finance", "markets", "startups", "investing", "companies", "culture", "opinion", "interviews"];
+    const basePaths = ["", "rankings", "people/daksh-sagar-gaikwad", ...categories];
+    const urls = [
+      ...basePaths,
+      ...entities.articles.map(item => `article/${item.slug}`)
+    ].map(path => `<url><loc>${siteUrl}/${path}</loc></url>`).join("");
     res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
   });
   // tRPC API

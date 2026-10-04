@@ -208,10 +208,11 @@ export async function searchPublishedArticles(term: string, limit = 20) {
   if (!db) return [];
   const pattern = `%${term}%`;
   return db
-    .select({ article: articles, author: authors, category: categories })
+    .select({ article: articles, author: authors, category: categories, heroMedia: media })
     .from(articles)
     .leftJoin(authors, eq(articles.authorId, authors.id))
     .leftJoin(categories, eq(articles.categoryId, categories.id))
+    .leftJoin(media, eq(articles.heroMediaId, media.id))
     .where(and(eq(articles.status, "published"), or(like(articles.title, pattern), like(articles.dek, pattern), like(authors.name, pattern), like(categories.name, pattern))))
     .orderBy(desc(articles.publishAt))
     .limit(limit);
