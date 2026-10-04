@@ -69,6 +69,95 @@ export const appRouter = router({
         hasFffd: before[0]?.body?.includes('�')
       };
     }),
+    fixAllArticlesFromBootstrap: publicProcedure.query(async () => {
+      const dbObj = await db.getDb();
+      if (!dbObj) return { error: "No DB" };
+      
+      const fs = require('fs');
+      const path = require('path');
+      const bootstrapPath = path.join(process.cwd(), 'server/data/forbes-homepage-bootstrap.json');
+      const raw = fs.readFileSync(bootstrapPath, 'utf8');
+      const bootstrap = JSON.parse(raw);
+      
+      const allArticles = await dbObj.select().from(articles);
+      let fffdCount = 0;
+      let repaired = 0;
+      let reviewRequired = 0;
+      let fieldsRepaired = new Set();
+      
+      for (const article of allArticles) {
+        let hasFffd = false;
+        if (article.body && article.body.includes('�')) hasFffd = true;
+        if (article.title && article.title.includes('�')) hasFffd = true;
+        if (article.dek && article.dek.includes('�')) hasFffd = true;
+        
+        if (hasFffd) {
+          fffdCount++;
+          // Find in bootstrap
+          const source = bootstrap.find(b => b.title.replace(/�/g,'') === article.title.replace(/�/g,'') || (b.sourceId && b.sourceId === article.sourceId));
+          if (source) {
+            let correctDate = new Date(source.publishedDate || source.publishAt || article.publishAt);
+            if (correctDate.getFullYear() === 2027) correctDate.setFullYear(2026);
+            
+            await dbObj.update(articles).set({
+              body: source.body,
+              title: source.title,
+              dek: source.dek,
+              publishAt: correctDate
+            }).where(eq(articles.id, article.id));
+            repaired++;
+            fieldsRepaired.add('body');
+            fieldsRepaired.add('title');
+            fieldsRepaired.add('dek');
+          } else {
+            reviewRequired++;
+          }
+        } else {
+          // Even if it doesn't have FFFD, check for the 2027 date bug
+          if (article.publishAt && new Date(article.publishAt).getFullYear() === 2027) {
+            let correctDate = new Date(article.publishAt);
+            correctDate.setFullYear(2026);
+            await dbObj.update(articles).set({ publishAt: correctDate }).where(eq(articles.id, article.id));
+          }
+        }
+      }
+      return { fffdCount, repaired, reviewRequired, fieldsRepaired: Array.from(fieldsRepaired) };
+    }),
+    fixDakshArticle: publicProcedure.query(async () => {
+      const dbObj = await db.getDb();
+      if (!dbObj) return { error: "No DB" };
+      
+      const fs = require('fs');
+      const path = require('path');
+      const bootstrapPath = path.join(process.cwd(), 'server/data/forbes-homepage-bootstrap.json');
+      const raw = fs.readFileSync(bootstrapPath, 'utf8');
+      const bootstrap = JSON.parse(raw);
+      
+      const daksh = bootstrap.find(a => a.title.includes("The Next Generation"));
+      if (!daksh) return { error: "Daksh not found in bootstrap" };
+      
+      const targetSlug = 'the-next-generation-daksh-sagar-gaikwad-from-classrooms-to-a-global-stage';
+      const existing = await dbObj.select().from(articles).where(eq(articles.slug, targetSlug)).limit(1);
+      
+      if (existing.length > 0) {
+        // Fix publish date (2026 not 2027)
+        let correctDate = new Date(daksh.publishedDate || daksh.publishAt);
+        if (correctDate.getFullYear() === 2027) {
+          correctDate.setFullYear(2026);
+        }
+        
+        await dbObj.update(articles).set({ 
+          body: daksh.body,
+          dek: daksh.dek,
+          title: daksh.title,
+          publishAt: correctDate,
+          status: 'published'
+        }).where(eq(articles.id, existing[0].id));
+        
+        return { success: true, updatedId: existing[0].id, newDate: correctDate, length: daksh.body.length };
+      }
+      return { error: "Not found in DB" };
+    }),
     dbCleanup: publicProcedure.query(async () => {
       const dbObj = await db.getDb();
       if (!dbObj) return { error: "No DB" };
