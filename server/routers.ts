@@ -129,8 +129,7 @@ export const appRouter = router({
       const dbObj = await db.getDb();
       if (!dbObj) return { error: "No DB" };
       
-      const fs = require('fs');
-      const path = require('path');
+      
       const bootstrapPath = path.join(process.cwd(), 'server/data/forbes-homepage-bootstrap.json');
       const raw = fs.readFileSync(bootstrapPath, 'utf8');
       const bootstrap = JSON.parse(raw);
@@ -159,6 +158,57 @@ export const appRouter = router({
         return { success: true, updatedId: existing[0].id, newDate: correctDate, length: daksh.body.length };
       }
       return { error: "Not found in DB" };
+    }),
+    repairDb: publicProcedure.query(async () => {
+      const dbObj = await db.getDb();
+      if (!dbObj) return { error: "No DB" };
+      
+      const fs = require('fs');
+      const path = require('path');
+      const raw = fs.readFileSync(path.join(process.cwd(), 'server/data/forbes-homepage-bootstrap.json'), 'utf8');
+      const bootstrap = JSON.parse(raw);
+      
+      const allArticles = await dbObj.select().from(articles);
+      let fffdCount = 0;
+      let repaired = 0;
+      let reviewRequired = 0;
+      
+      for (const article of allArticles) {
+        const hasFffd = (article.body || '').includes('�') || (article.title || '').includes('�') || (article.dek || '').includes('�');
+        
+        if (hasFffd) {
+          fffdCount++;
+          
+          const cleanTitle = (article.title || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+          const source = bootstrap.find(b => (b.title || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() === cleanTitle);
+          
+          if (source) {
+            let correctDate = new Date(source.publishedDate || source.publishAt || article.publishAt);
+            if (correctDate.getFullYear() === 2027) correctDate.setFullYear(2026);
+            
+            await dbObj.update(articles).set({
+              body: source.body,
+              title: source.title,
+              dek: source.dek,
+              publishAt: correctDate,
+              status: 'published'
+            }).where(eq(articles.id, article.id));
+            repaired++;
+          } else {
+            // Not in bootstrap, check if it's from a feed by re-ingesting? The user says "flag for editorial review"
+            await dbObj.update(articles).set({ status: 'review' }).where(eq(articles.id, article.id));
+            reviewRequired++;
+          }
+        } else {
+           // Fix Daksh date even if no FFFD
+           if (article.title?.includes('Daksh') && article.publishAt && new Date(article.publishAt).getFullYear() === 2027) {
+              let correctDate = new Date(article.publishAt);
+              correctDate.setFullYear(2026);
+              await dbObj.update(articles).set({ publishAt: correctDate }).where(eq(articles.id, article.id));
+           }
+        }
+      }
+      return { fffdCount, repaired, reviewRequired };
     }),
     dbCleanup: publicProcedure.query(async () => {
       const dbObj = await db.getDb();
