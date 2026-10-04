@@ -33,6 +33,7 @@ function SEO({ title, description, url, image, jsonLd }: { title: string, descri
     };
 
     setMeta('description', description);
+    setMeta('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
     setMeta('og:title', title, 'property');
     setMeta('og:description', description, 'property');
     setMeta('og:url', url, 'property');
