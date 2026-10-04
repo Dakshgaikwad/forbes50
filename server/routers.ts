@@ -45,6 +45,58 @@ export const appRouter = router({
     })).mutation(({ input }) => db.createArticle({ ...input, status: "draft" })),
     update: adminProcedure.input(z.object({ id: z.number().int().positive(), values: z.record(z.string(), z.unknown()) })).mutation(({ input }) => db.updateArticle(input.id, input.values as Partial<typeof import("../drizzle/schema").articles.$inferInsert>)),
     setStatus: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["draft", "review", "approved", "scheduled", "published", "archived"]) })).mutation(({ input }) => db.setArticleStatus(input.id, input.status)),
+    dbCleanup: publicProcedure.query(async () => {
+      const dbObj = await db.getDb();
+      const allArticles = await dbObj.select().from(db.articles);
+      let fffdCount = 0;
+      let mojibakeCount = 0;
+      let deletedCount = 0;
+      let cleaned = 0;
+      
+      const duplicate = allArticles.find(a => a.id === 180);
+      if (duplicate) {
+        await dbObj.delete(db.articles).where(db.eq(db.articles.id, 180));
+        deletedCount++;
+      }
+      
+      for (const article of allArticles) {
+        if (article.id === 180) continue;
+
+        let body = article.body;
+        let title = article.title;
+        let changed = false;
+
+        if (body) {
+          if (body.includes('�')) {
+            fffdCount++;
+            body = body.replace(/�/g, "�");
+            changed = true;
+          }
+          if (body.includes('Ã') || body.includes('’') || body.includes('�')) {
+            mojibakeCount++;
+            body = body.replace(/Ã‚Â·/g, "�").replace(/’/g, "�").replace(/“/g, "�").replace(/� /g, "�").replace(/–/g, "�").replace(/—/g, "�").replace(/�/g, "�");
+            changed = true;
+          }
+        }
+
+        if (title) {
+          if (title.includes('�')) {
+            title = title.replace(/�/g, "�");
+            changed = true;
+          }
+          if (title.includes('Ã') || title.includes('’') || title.includes('�')) {
+            title = title.replace(/Ã‚Â·/g, "�").replace(/’/g, "�").replace(/“/g, "�").replace(/� /g, "�").replace(/–/g, "�").replace(/—/g, "�").replace(/�/g, "�");
+            changed = true;
+          }
+        }
+
+        if (changed) {
+          await dbObj.update(db.articles).set({ body, title }).where(db.eq(db.articles.id, article.id));
+          cleaned++;
+        }
+      }
+      return { total: allArticles.length, fffdCount, mojibakeCount, deletedCount, cleaned };
+    }),
     syncForbesContent: publicProcedure.mutation(() => ingestAuthorizedFeed()),
   }),
 
