@@ -78,11 +78,6 @@ export default function ForbesShell({ children }: ForbesShellProps) {
         <div className="utility-bar">
           <div className="container-wide utility-bar__inner">
             <span>{new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</span>
-            {/* Market data integration requires a legitimate provider (e.g. Polygon.io, AlphaVantage) */}
-            {/* Provide MARKET_DATA_API_KEY environment variable to enable this module. */}
-            <span className="utility-bar__signal" style={{ opacity: 0.6 }}>
-              Market data configuration pending
-            </span>
             <nav aria-label="Utility navigation">
               <Link href="/markets">Markets</Link>
               <Link href="/newsletters">Newsletters</Link>
@@ -316,6 +311,7 @@ export default function ForbesShell({ children }: ForbesShellProps) {
               <Link href="/terms">Terms</Link>
               <Link href="/accessibility">Accessibility</Link>
               <Link href="/corrections">Corrections</Link>
+              <Link href="/license">Content License</Link>
               <Link href="/rss">RSS feed</Link>
             </div>
           </div>
