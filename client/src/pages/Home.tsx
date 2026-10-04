@@ -55,7 +55,7 @@ function StoryMeta({
     <div className={`story-meta ${dark ? "story-meta--dark" : ""}`}>
       <span>{story.author}</span>
       <span>·</span>
-      <span>{story.time}</span>
+      <span>{story?.time}</span>
     </div>
   );
 }
@@ -73,7 +73,7 @@ export default function Home() {
     time: "",
     image: heroMedia?.url ?? "",
   }));
-  const trending = stories.slice(0, 5).map((story, index) => ({ number: String(index + 1).padStart(2, "0"), title: story.title, category: story.category, time: story.time }));
+  
   if (latestQuery.isLoading) return <ForbesShell><div className="container-wide homepage"><section className="homepage-intro"><div><p className="eyebrow">The global business briefing</p><h1>Business moves<br /><em>the world forward.</em></h1></div></section></div></ForbesShell>;
   // Strictly separate stories to prevent duplication across modules
   const usedStoryIds = new Set<string>();
@@ -91,6 +91,22 @@ export default function Home() {
     getUnusedStory(),
   ].filter(Boolean) as Story[];
 
+  const trendingStories = [
+    getUnusedStory(),
+    getUnusedStory(),
+    getUnusedStory(),
+    getUnusedStory(),
+    getUnusedStory(),
+  ].filter(Boolean);
+  
+  const trending = trendingStories.map((story, index) => ({ 
+    number: String(index + 1).padStart(2, "0"), 
+    title: story?.title, 
+    category: story?.category, 
+    time: story?.time, 
+    slug: story?.slug 
+  }));
+
   const latestFeature = getUnusedStory();
   const latestSupport = [
     getUnusedStory(),
@@ -100,8 +116,8 @@ export default function Home() {
 
   const groupedStories = stories.reduce((acc, story) => {
     if (usedStoryIds.has(story.id)) return acc;
-    if (!acc[story.category]) acc[story.category] = [];
-    acc[story.category].push(story);
+    if (!acc[story?.category]) acc[story?.category] = [];
+    acc[story?.category].push(story);
     return acc;
   }, {} as Record<string, Story[]>);
 
@@ -143,14 +159,14 @@ export default function Home() {
           <div className="supporting-stories">
             {supporting.slice(0, 3).map((story, index) => (
               <Link
-                href={`/article/${story.slug}`}
+                href={`/article/${story?.slug}`}
                 className="supporting-story"
                 key={story.id}
               >
                 <Image src={story.image} alt="" />
                 <div>
-                  <p className="eyebrow">{story.category}</p>
-                  <h3>{story.title}</h3>
+                  <p className="eyebrow">{story?.category}</p>
+                  <h3>{story?.title}</h3>
                   <StoryMeta story={story} />
                 </div>
                 <span className="supporting-story__number">0{index + 2}</span>
@@ -172,7 +188,7 @@ export default function Home() {
           <div className="trending-list">
             {trending.map(item => (
               <Link
-                href={`/article/${stories.find(story => story.title.toLowerCase().includes(item.title.slice(0, 18).toLowerCase()))?.slug ?? stories[0].slug}`}
+                href={`/article/${item.slug}`}
                 className="trending-row"
                 key={item.number}
               >
@@ -214,14 +230,14 @@ export default function Home() {
                 </div></Link></div>)}<div className="latest-list">
               {latestSupport.map(story => (
                 <Link
-                  href={`/article/${story.slug}`}
+                  href={`/article/${story?.slug}`}
                   key={story.id}
                   className="latest-row"
                 >
                   <Image src={story.image} alt="" />
                   <div>
-                    <p className="eyebrow">{story.category}</p>
-                    <h3>{story.title}</h3>
+                    <p className="eyebrow">{story?.category}</p>
+                    <h3>{story?.title}</h3>
                     <StoryMeta story={story} />
                   </div>
                   <Bookmark size={16} />
@@ -353,13 +369,13 @@ function EditorialSection({
         <div className="editorial-support">
           {support.map(story => (
             <Link
-              href={`/article/${story.slug}`}
+              href={`/article/${story?.slug}`}
               className="editorial-support__row"
               key={story.id}
             >
               <div>
-                <p className="eyebrow">{story.category}</p>
-                <h3>{story.title}</h3>
+                <p className="eyebrow">{story?.category}</p>
+                <h3>{story?.title}</h3>
                 <StoryMeta story={story} />
               </div>
               <ChevronRight size={16} />

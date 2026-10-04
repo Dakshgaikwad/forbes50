@@ -16,6 +16,53 @@ import {
   UserRound,
 } from "lucide-react";
 import { Link, useLocation, useRoute } from "wouter";
+import { useEffect } from 'react';
+function useSEO({ title, description, url, image, jsonLd }: { title: string, description: string, url: string, image?: string, jsonLd?: any }) {
+  useEffect(() => {
+    document.title = title;
+    
+    const setMeta = (name: string, content: string, attribute = 'name') => {
+      if (!content) return;
+      let el = document.querySelector(`meta[${attribute}="${name}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attribute, name);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', content);
+    };
+
+    setMeta('description', description);
+    setMeta('og:title', title, 'property');
+    setMeta('og:description', description, 'property');
+    setMeta('og:url', url, 'property');
+    setMeta('og:image', image, 'property');
+    setMeta('twitter:card', 'summary_large_image');
+    setMeta('twitter:title', title);
+    setMeta('twitter:description', description);
+    setMeta('twitter:image', image);
+
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', url);
+
+    if (jsonLd) {
+      let script = document.getElementById('seo-jsonld') as HTMLScriptElement | null;
+      if (!script) {
+        script = document.createElement('script') as HTMLScriptElement;
+        script.id = 'seo-jsonld';
+        script.type = 'application/ld+json';
+        document.head.appendChild(script);
+      }
+      script.textContent = JSON.stringify(jsonLd);
+    }
+  }, [title, description, url, image, jsonLd]);
+}
+
 import ForbesShell from "@/components/ForbesShell";
 import { IMAGES, rankingMembers } from "@/lib/content";
 import { trpc } from "@/lib/trpc";
@@ -109,6 +156,41 @@ export function ArticlePage() {
     image: article.heroMedia?.url ?? "",
   };
   const relatedStories = (latestQuery.data ?? []).map(mapEditorialStory).filter(item => item.id !== story.id).slice(0, 3);
+
+  const siteUrl = "https://www.forbes50.com";
+  const articleUrl = `${siteUrl}/article/${story.slug}`;
+  
+  useSEO({
+    title: story.title,
+    description: story.summary,
+    url: articleUrl,
+    image: story.image ? (story.image.startsWith('http') ? story.image : siteUrl + story.image) : '',
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": articleUrl
+      },
+      "headline": story.title,
+      "image": story.image ? [story.image.startsWith('http') ? story.image : siteUrl + story.image] : [],
+      "datePublished": article.article.publishAt?.toISOString(),
+      "dateModified": article.article.modifiedAt?.toISOString() || article.article.publishAt?.toISOString(),
+      "author": {
+        "@type": "Person",
+        "name": story.author
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "forbes50.com",
+        "logo": {
+          "@type": "ImageObject",
+          "url": `${siteUrl}/logo.png`
+        }
+      }
+    }
+  });
+
   return (
     <ForbesShell>
       <article className="article-page">
