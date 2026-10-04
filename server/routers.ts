@@ -6,7 +6,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
-import { articles } from "../drizzle/schema";
+import { articles, media } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
 import { ingestAuthorizedFeed } from "./editorialIngestion";
 
@@ -38,12 +38,13 @@ export const appRouter = router({
       
       // Insert new media record
       const [newMedia] = await dbObj.insert(media).values({
+        filename: 'daksh-sagar-gaikwad-the-next-generation-october-2026.jpg',
         url: '/media/daksh-sagar-gaikwad-the-next-generation-october-2026.jpg',
-        type: 'image',
-        alt: 'October 2026 Forbes50 cover featuring Daksh Sagar Gaikwad and The Next Generation: From Classrooms to a Global Stage',
+        fileKey: 'daksh-sagar-gaikwad-the-next-generation-october-2026.jpg',
+        mimeType: 'image/jpeg',
+        altText: 'October 2026 Forbes50 cover featuring Daksh Sagar Gaikwad and The Next Generation: From Classrooms to a Global Stage',
         width: 1000,
-        height: 1294,
-        status: 'ready'
+        height: 1294
       }).returning({ id: media.id });
       
       // Update article to use new heroMediaId

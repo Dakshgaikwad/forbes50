@@ -92,11 +92,12 @@ function Image({
   src,
   alt,
   className = "",
+  ...props
 }: {
   src: string | null | undefined;
   alt: string;
   className?: string;
-}) {
+} & React.ImgHTMLAttributes<HTMLImageElement>) {
   if (!src) {
     return (
       <div className={`image-frame ${className}`} style={{ background: 'var(--line)' }}></div>
@@ -228,7 +229,12 @@ export function ArticlePage() {
         <div className="article-hero container-wide">
           <Image
             src={story.image}
-            alt={story.title.includes('Daksh Sagar Gaikwad') ? "Forbes50 special profile cover featuring Daksh Sagar Gaikwad � The Next Generation" : `${story.category} editorial photograph`}
+            alt={article.heroMedia?.altText || story.title}
+            width={article.heroMedia?.width || undefined}
+            height={article.heroMedia?.height || undefined}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
           />
           {article.article.imageCaption && <p className="image-caption">{article.article.imageCaption}</p>}
         </div>
