@@ -6,6 +6,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import AdminPage from "./pages/Admin";
 import { ArticlePage, CategoryPage, ProfilePage, RankingPage, UtilityPage, SearchPage, LicensePage } from "./pages/EditorialPages";
+import { AboutPage, PrivacyPage, TermsPage, ContactPage, CareersPage, AccessibilityPage, NewsroomPage, CorrectionsPage, ContentLicensePage } from "./pages/StaticPages";
 import { AuthPage, AccountPage } from "./pages/AuthPages";
 import CheckoutPage from "./pages/CheckoutPage";
 
@@ -36,6 +37,16 @@ function Router() {
     <Route path="/forgot-password" component={() => <AuthPage mode="forgot" />} />
     <Route path="/subscription" component={() => <UtilityPage eyebrow="Membership" title="A sharper view of what comes next." description="Forbes50 premium subscriptions are currently accessed via private enterprise provisioning. Public checkout is currently disabled." />} />
     <Route path="/admin" component={AdminPage} />
+    <Route path="/about" component={AboutPage} />
+    <Route path="/privacy" component={PrivacyPage} />
+    <Route path="/terms" component={TermsPage} />
+    <Route path="/contact" component={ContactPage} />
+    <Route path="/careers" component={CareersPage} />
+    <Route path="/accessibility" component={AccessibilityPage} />
+    <Route path="/newsroom" component={NewsroomPage} />
+    <Route path="/corrections" component={CorrectionsPage} />
+    <Route path="/content-license" component={ContentLicensePage} />
+    <Route path="/editorial-cms" component={AdminPage} />
     {categories.map((category) => <Route key={category} path={`/${category}`} component={CategoryPage} />)}
     <Route path="/404" component={() => <UtilityPage eyebrow="404" title="This story doesn't exist." description="The page you are looking for may have moved, or it may not have been published yet." />} />
     <Route component={() => <UtilityPage eyebrow="404" title="This story doesn't exist." description="The page you are looking for may have moved, or it may not have been published yet." />} />

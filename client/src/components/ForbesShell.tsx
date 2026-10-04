@@ -303,7 +303,7 @@ export default function ForbesShell({ children }: ForbesShellProps) {
               <Link href="/contact">Contact</Link>
               <Link href="/careers">Careers</Link>
               <Link href="/newsroom">Newsroom</Link>
-              <Link href="/admin">Editorial CMS</Link>
+              <Link href="/editorial-cms">Editorial CMS</Link>
             </div>
             <div>
               <p className="eyebrow">Legal</p>
@@ -311,8 +311,8 @@ export default function ForbesShell({ children }: ForbesShellProps) {
               <Link href="/terms">Terms</Link>
               <Link href="/accessibility">Accessibility</Link>
               <Link href="/corrections">Corrections</Link>
-              <Link href="/license">Content License</Link>
-              <Link href="/rss">RSS feed</Link>
+              <Link href="/content-license">Content License</Link>
+              <a href="/rss.xml">RSS feed</a>
             </div>
           </div>
           <div className="footer-newsletter">

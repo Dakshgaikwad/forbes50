@@ -36,6 +36,42 @@ async function startServer() {
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
+  
+  app.get("/rss.xml", async (_req, res) => {
+    try {
+      const siteUrl = ENV.siteUrl || "https://forbes50.com";
+      const dbObj = await db.getDb();
+      if (!dbObj) {
+        return res.status(500).send("Database not configured");
+      }
+      
+      const published = await db.listPublishedArticles();
+
+      let xml = `<?xml version="1.0" encoding="UTF-8" ?>\n<rss version="2.0">\n<channel>\n`;
+      xml += `<title>FORBES50</title>\n`;
+      xml += `<link>${siteUrl}</link>\n`;
+      xml += `<description>Independent reporting and sharp analysis for the people building what comes next.</description>\n`;
+      
+      for (const item of published) {
+        xml += `<item>\n`;
+        xml += `<title>${item.article.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</title>\n`;
+        xml += `<link>${siteUrl}/article/${item.article.slug}</link>\n`;
+        if (item.article.dek) xml += `<description>${item.article.dek.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</description>\n`;
+        if (item.author) xml += `<author>${item.author.name}</author>\n`;
+        if (item.category) xml += `<category>${item.category.name}</category>\n`;
+        if (item.article.publishAt) xml += `<pubDate>${item.article.publishAt.toUTCString()}</pubDate>\n`;
+        xml += `</item>\n`;
+      }
+      
+      xml += `</channel>\n</rss>`;
+      
+      res.type("application/rss+xml").send(xml);
+    } catch (e) {
+      console.error("Error generating RSS", e);
+      res.status(500).send("Error generating RSS");
+    }
+  });
+
   app.get("/robots.txt", (_req, res) => {
     const siteUrl = ENV.siteUrl || "https://forbes50.com";
     res.type("text/plain").send(`User-agent: *

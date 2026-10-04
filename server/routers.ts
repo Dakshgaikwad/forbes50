@@ -4,6 +4,8 @@ import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
+import { articles } from "../drizzle/schema";
+import { eq } from "drizzle-orm";
 import { ingestAuthorizedFeed } from "./editorialIngestion";
 
 export const appRouter = router({
@@ -47,15 +49,16 @@ export const appRouter = router({
     setStatus: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["draft", "review", "approved", "scheduled", "published", "archived"]) })).mutation(({ input }) => db.setArticleStatus(input.id, input.status)),
     dbCleanup: publicProcedure.query(async () => {
       const dbObj = await db.getDb();
-      const allArticles = await dbObj.select().from(db.articles);
+      if (!dbObj) return { error: "No DB" };
+      const allArticles = await dbObj.select().from(articles);
       let fffdCount = 0;
       let mojibakeCount = 0;
       let deletedCount = 0;
       let cleaned = 0;
       
       const duplicate = allArticles.find(a => a.id === 180);
-      if (duplicate) {
-        await dbObj.delete(db.articles).where(db.eq(db.articles.id, 180));
+      if (dbObj && duplicate) {
+        await dbObj.delete(articles).where(eq(articles.id, 180));
         deletedCount++;
       }
       
@@ -90,8 +93,8 @@ export const appRouter = router({
           }
         }
 
-        if (changed) {
-          await dbObj.update(db.articles).set({ body, title }).where(db.eq(db.articles.id, article.id));
+        if (dbObj && changed) {
+          await dbObj.update(articles).set({ body, title }).where(eq(articles.id, article.id));
           cleaned++;
         }
       }

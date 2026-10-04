@@ -1,3 +1,4 @@
+import { AuthPage } from "./AuthPages";
 import { useState } from "react";
 import {
   ArrowUpRight,
