@@ -6,6 +6,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import AdminPage from "./pages/Admin";
 import { ArticlePage, CategoryPage, ProfilePage, RankingPage, UtilityPage } from "./pages/EditorialPages";
+import { AuthPage, AccountPage } from "./pages/AuthPages";
 
 // Full editorial IA — all category routes
 const categories = [
@@ -25,9 +26,11 @@ function Router() {
     <Route path="/rankings" component={RankingPage} />
     <Route path="/people/:slug" component={() => <ProfilePage type="person" />} />
     <Route path="/companies/:slug" component={() => <ProfilePage type="company" />} />
-    <Route path="/account" component={() => <UtilityPage eyebrow="Your account" title="Your reading life, in one place." description="Save stories, manage newsletters and follow the ideas shaping the world." kind="account" />} />
-    <Route path="/login" component={() => <UtilityPage eyebrow="Account access" title="Welcome back." description="Sign in is ready for the connected FORBES50 account system." kind="account" />} />
-    <Route path="/register" component={() => <UtilityPage eyebrow="Account access" title="Create your FORBES50 account." description="Build a private reading list and receive the stories that matter to you." kind="account" />} />
+    <Route path="/account" component={AccountPage} />
+    <Route path="/login" component={() => <AuthPage mode="login" />} />
+    <Route path="/signup" component={() => <AuthPage mode="signup" />} />
+    <Route path="/register" component={() => <AuthPage mode="signup" />} />
+    <Route path="/forgot-password" component={() => <AuthPage mode="forgot" />} />
     <Route path="/subscription" component={() => <UtilityPage eyebrow="Membership" title="A sharper view of what comes next." description="Subscription access will be available when payment processing is configured." kind="subscription" />} />
     <Route path="/admin" component={AdminPage} />
     {categories.map((category) => <Route key={category} path={`/${category}`} component={CategoryPage} />)}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -32,9 +32,9 @@ function StoryMeta({
   return (
     <div className="story-meta">
       <span>{author}</span>
-      <span>Â·</span>
+      <span>Ã‚Â·</span>
       <span>{date}</span>
-      <span>Â·</span>
+      <span>Ã‚Â·</span>
       <span>{time}</span>
     </div>
   );
@@ -313,7 +313,7 @@ export function CategoryPage() {
                 <div>
                   <h3>{story.title}</h3>
                   <span>
-                    {story.category} Â· {story.time}
+                    {story.category} Ã‚Â· {story.time}
                   </span>
                 </div>
                 <ChevronRight size={16} />
@@ -406,7 +406,7 @@ export function ProfilePage({
   const latestQuery = trpc.editorial.latest.useQuery();
   const stories = (latestQuery.data ?? []).map(mapEditorialStory);
 
-  // Daksh Sagar Gaikwad â€” facts drawn only from the uploaded poster/authorized source material
+  // Daksh Sagar Gaikwad Ã¢â‚¬â€ facts drawn only from the uploaded poster/authorized source material
   const isDaksh = resolvedSlug === "daksh-sagar-gaikwad";
 
   return (
@@ -425,15 +425,15 @@ export function ProfilePage({
           </div>
           <div>
             <p className="eyebrow">
-              {isDaksh ? "Entrepreneurship Â· Special Profile" : company ? "Company profile" : "People profile"}
+              {isDaksh ? "Entrepreneurship Ã‚Â· Special Profile" : company ? "Company profile" : "People profile"}
             </p>
             <h1>{isDaksh ? "Daksh Sagar Gaikwad" : company ? "Company Profile" : "People Profile"}</h1>
             <p className="profile-header__role">
               {isDaksh
                 ? "Co-Founder & Founding Engineer, Cytheia"
                 : company
-                ? "Industry Â· Location"
-                : "Role Â· Organization"}
+                ? "Industry Ã‚Â· Location"
+                : "Role Ã‚Â· Organization"}
             </p>
             <p className="profile-header__bio">
               {isDaksh
@@ -457,7 +457,7 @@ export function ProfilePage({
                     and applied electronics, with collaborative projects alongside teams at IIT Bombay and IIT Delhi.
                   </p>
                   <p>
-                    Gaikwad represents a new generation of Indian builders â€” those who move fluidly between the academic
+                    Gaikwad represents a new generation of Indian builders Ã¢â‚¬â€ those who move fluidly between the academic
                     and the applied, treating the classroom as a launchpad rather than a destination. His focus: solving
                     real problems through technology and contributing to global impact from an early stage.
                   </p>
@@ -537,13 +537,13 @@ export function ProfilePage({
               {isDaksh ? (
                 <>
                   <dt>Focus</dt>
-                  <dd>AI Â· Electronics Â· Innovation</dd>
+                  <dd>AI Ã‚Â· Electronics Ã‚Â· Innovation</dd>
                   <dt>Company</dt>
                   <dd>Cytheia</dd>
                   <dt>Role</dt>
                   <dd>Co-Founder & Founding Engineer</dd>
                   <dt>Collaborations</dt>
-                  <dd>IIT Bombay Â· IIT Delhi</dd>
+                  <dd>IIT Bombay Ã‚Â· IIT Delhi</dd>
                   <dt>Category</dt>
                   <dd>Student Entrepreneur</dd>
                 </>
@@ -649,7 +649,7 @@ export function UtilityPage({
               Save stories, manage newsletters and build a private reading list.
               Authentication requires an active identity provider.
             </p>
-            {/* Supabase Auth integration pending. Set SUPABASE_URL and SUPABASE_ANON_KEY to enable authentication. */}
+            
             <button
               className="button button--dark"
               disabled

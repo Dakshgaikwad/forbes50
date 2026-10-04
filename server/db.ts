@@ -213,7 +213,13 @@ export async function searchPublishedArticles(term: string, limit = 20) {
     .leftJoin(authors, eq(articles.authorId, authors.id))
     .leftJoin(categories, eq(articles.categoryId, categories.id))
     .leftJoin(media, eq(articles.heroMediaId, media.id))
-    .where(and(eq(articles.status, "published"), or(like(articles.title, pattern), like(articles.dek, pattern), like(authors.name, pattern), like(categories.name, pattern))))
+    .where(and(eq(articles.status, "published"), or(
+      like(articles.title, pattern), 
+      like(articles.dek, pattern), 
+      like(articles.body, pattern),
+      like(authors.name, pattern), 
+      like(categories.name, pattern)
+    )))
     .orderBy(desc(articles.publishAt))
     .limit(limit);
 }

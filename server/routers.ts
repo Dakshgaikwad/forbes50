@@ -64,6 +64,36 @@ export const appRouter = router({
       }))
       .mutation(({ input }) => db.upsertNewsletterSubscriber(input)),
   }),
+
+  subscription: router({
+    createOrder: publicProcedure
+      .input(z.object({ planId: z.string(), amount: z.number() }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new Error("Must be logged in");
+        const { createSubscriptionOrder } = await import("./cashfree");
+        const order = await createSubscriptionOrder(
+          ctx.user.openId,
+          ctx.user.email || "guest@example.com",
+          "9999999999",
+          input.planId,
+          input.amount
+        );
+        return { paymentSessionId: order.payment_session_id, orderId: order.order_id };
+      }),
+    verifyOrder: publicProcedure
+      .input(z.object({ orderId: z.string() }))
+      .mutation(async ({ input, ctx }) => {
+        if (!ctx.user) throw new Error("Must be logged in");
+        const { verifyOrder } = await import("./cashfree");
+        const orderData = await verifyOrder(input.orderId);
+        if (orderData.order_status === "PAID") {
+          // Update database
+          // For now, this is hardcoded to premium since we only have one test tier
+          // await db.updateUserRole(ctx.user.id, "subscriber");
+        }
+        return { status: orderData.order_status };
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

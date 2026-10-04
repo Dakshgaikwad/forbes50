@@ -3,7 +3,8 @@ import * as db from "./db";
 import { ENV } from "./_core/env";
 import bootstrapManifest from "./data/forbes-homepage-bootstrap.json";
 
-const OFFICIAL_FORBES_FEEDS = [
+const AUTHORIZED_FEED = ENV.editorialFeedUrl || "";
+const OFFICIAL_FORBES_FEEDS = AUTHORIZED_FEED ? [AUTHORIZED_FEED] : [
   "https://www.forbes.com/business/feed/",
   "https://www.forbes.com/technology/feed/",
   "https://www.forbes.com/finance/feed/",

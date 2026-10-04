@@ -14,4 +14,6 @@ export const ENV = {
   marketDataApiKey: process.env.MARKET_DATA_API_KEY ?? "",
   marketDataBaseUrl: process.env.MARKET_DATA_BASE_URL ?? "",
   newsletterProvider: process.env.NEWSLETTER_PROVIDER ?? "none",
+  supabaseUrl: process.env.SUPABASE_URL ?? "",
+  supabaseAnonKey: process.env.SUPABASE_ANON_KEY ?? "",
 };

@@ -3,6 +3,12 @@ import type { User } from "../../drizzle/schema";
 import * as db from "../db";
 import { parse as parseCookieHeader } from "cookie";
 import { COOKIE_NAME } from "@shared/const";
+import { createClient } from "@supabase/supabase-js";
+import { ENV } from "./env";
+
+const supabaseUrl = ENV.supabaseUrl || "https://hzupvzvrncsotultnwgj.supabase.co";
+const supabaseAnonKey = ENV.supabaseAnonKey || "sb_publishable_UaF5TmzMfnqh71HRvTJ-Ng_FzLOuuLK";
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export type TrpcContext = {
   req: CreateExpressContextOptions["req"];
@@ -16,21 +22,29 @@ export async function createContext(
   let user: User | null = null;
 
   try {
-    // Standard cookie-based session
-    const cookies = opts.req.headers.cookie ? parseCookieHeader(opts.req.headers.cookie) : {};
-    const sessionToken = cookies[COOKIE_NAME];
-    
-    // Fallback to Bearer token
     const authHeader = opts.req.headers.authorization;
-    let token = sessionToken;
-    if (!token && authHeader?.startsWith("Bearer ")) {
+    let token = "";
+    if (authHeader?.startsWith("Bearer ")) {
       token = authHeader.substring(7);
     }
 
     if (token) {
-      // Identity Provider Verification (e.g. Supabase Auth) pending.
-      // For now, if a token exists, we mock a user or decode it.
-      // In production, verify the JWT here.
+      const { data, error } = await supabase.auth.getUser(token);
+      if (!error && data?.user) {
+        // Sync or get the user from our DB
+        const openId = data.user.id;
+        user = (await db.getUserByOpenId(openId)) || null;
+        if (!user) {
+          await db.upsertUser({
+            openId,
+            email: data.user.email ?? null,
+            name: data.user.user_metadata?.full_name ?? null,
+            loginMethod: "supabase",
+            lastSignedIn: new Date(),
+          });
+          user = (await db.getUserByOpenId(openId)) || null;
+        }
+      }
     }
   } catch (error) {
     user = null;
