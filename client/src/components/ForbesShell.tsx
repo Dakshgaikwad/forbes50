@@ -226,7 +226,7 @@ export default function ForbesShell({ children }: ForbesShellProps) {
                   placeholder="Search Forbes50"
                   aria-label="Search Forbes50"
                 />
-                <kbd>âŒ˜ K</kbd>
+                <kbd>⌘ K</kbd>
               </div>
               <div className="search-results">
                 {results.length ? (
@@ -241,7 +241,7 @@ export default function ForbesShell({ children }: ForbesShellProps) {
                         <span className="eyebrow">{category?.name ?? "News"}</span>
                         <h3>{article.title}</h3>
                         <p>
-                          {author?.name ?? "Forbes50 newsroom"} Â· {article.publishAt?.toLocaleDateString("en-US") ?? ""}
+                          {author?.name ?? "Forbes50 newsroom"} · {article.publishAt?.toLocaleDateString("en-US") ?? ""}
                         </p>
                       </div>
                       <ArrowUpRight size={16} />
@@ -348,8 +348,8 @@ export default function ForbesShell({ children }: ForbesShellProps) {
           </div>
         </div>
         <div className="container-wide site-footer__bottom">
-          <span>Â© 2026 FORBES50 Media Group.</span>
-          <span>Editorial standards Â· Do not reproduce without permission</span>
+          <span>© 2026 FORBES50 Media Group.</span>
+          <span>Editorial standards · Do not reproduce without permission</span>
         </div>
       </footer>
     </div>

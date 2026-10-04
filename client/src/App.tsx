@@ -9,7 +9,7 @@ import { ArticlePage, CategoryPage, ProfilePage, RankingPage, UtilityPage, Searc
 import { AuthPage, AccountPage } from "./pages/AuthPages";
 import CheckoutPage from "./pages/CheckoutPage";
 
-// Full editorial IA â€” all category routes
+// Full editorial IA — all category routes
 const categories = [
   "business", "entrepreneurship", "billionaires", "money", "innovation",
   "technology", "leadership", "lifestyle", "real-estate", "education",
@@ -22,7 +22,7 @@ function Router() {
   return <Switch>
     <Route path="/" component={Home} />
     <Route path="/article/:slug" component={ArticlePage} />
-    {/* Named person profiles â€” add specific slugs before the catch-all */}
+    {/* Named person profiles — add specific slugs before the catch-all */}
     <Route path="/people/daksh-sagar-gaikwad" component={() => <ProfilePage type="person" slug="daksh-sagar-gaikwad" />} />
     <Route path="/rankings" component={RankingPage} />
     <Route path="/search" component={SearchPage} />

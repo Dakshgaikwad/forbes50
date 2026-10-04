@@ -32,9 +32,9 @@ function StoryMeta({
   return (
     <div className="story-meta">
       <span>{author}</span>
-      <span>Ãƒâ€šÃ‚Â·</span>
+      <span>·</span>
       <span>{date}</span>
-      <span>Ãƒâ€šÃ‚Â·</span>
+      <span>·</span>
       <span>{time}</span>
     </div>
   );
@@ -316,7 +316,7 @@ export function CategoryPage() {
                 <div>
                   <h3>{story.title}</h3>
                   <span>
-                    {story.category} Ãƒâ€šÃ‚Â· {story.time}
+                    {story.category} · {story.time}
                   </span>
                 </div>
                 <ChevronRight size={16} />
@@ -383,7 +383,7 @@ export function ProfilePage({
   const latestQuery = trpc.editorial.latest.useQuery();
   const stories = (latestQuery.data ?? []).map(mapEditorialStory);
 
-  // Daksh Sagar Gaikwad ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â facts drawn only from the uploaded poster/authorized source material
+  // Daksh Sagar Gaikwad — facts drawn only from the uploaded poster/authorized source material
   const isDaksh = resolvedSlug === "daksh-sagar-gaikwad";
 
   return (
@@ -402,15 +402,15 @@ export function ProfilePage({
           </div>
           <div>
             <p className="eyebrow">
-              {isDaksh ? "Entrepreneurship Ãƒâ€šÃ‚Â· Special Profile" : company ? "Company profile" : "People profile"}
+              {isDaksh ? "Entrepreneurship · Special Profile" : company ? "Company profile" : "People profile"}
             </p>
             <h1>{isDaksh ? "Daksh Sagar Gaikwad" : company ? "Company Profile" : "People Profile"}</h1>
             <p className="profile-header__role">
               {isDaksh
                 ? "Co-Founder & Founding Engineer, Cytheia"
                 : company
-                ? "Industry Ãƒâ€šÃ‚Â· Location"
-                : "Role Ãƒâ€šÃ‚Â· Organization"}
+                ? "Industry · Location"
+                : "Role · Organization"}
             </p>
             <p className="profile-header__bio">
               {isDaksh
@@ -434,7 +434,7 @@ export function ProfilePage({
                     and applied electronics, with collaborative projects alongside teams at IIT Bombay and IIT Delhi.
                   </p>
                   <p>
-                    Gaikwad represents a new generation of Indian builders ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â those who move fluidly between the academic
+                    Gaikwad represents a new generation of Indian builders — those who move fluidly between the academic
                     and the applied, treating the classroom as a launchpad rather than a destination. His focus: solving
                     real problems through technology and contributing to global impact from an early stage.
                   </p>
@@ -514,13 +514,13 @@ export function ProfilePage({
               {isDaksh ? (
                 <>
                   <dt>Focus</dt>
-                  <dd>AI Ãƒâ€šÃ‚Â· Electronics Ãƒâ€šÃ‚Â· Innovation</dd>
+                  <dd>AI · Electronics · Innovation</dd>
                   <dt>Company</dt>
                   <dd>Cytheia</dd>
                   <dt>Role</dt>
                   <dd>Co-Founder & Founding Engineer</dd>
                   <dt>Collaborations</dt>
-                  <dd>IIT Bombay Ãƒâ€šÃ‚Â· IIT Delhi</dd>
+                  <dd>IIT Bombay · IIT Delhi</dd>
                   <dt>Category</dt>
                   <dd>Student Entrepreneur</dd>
                 </>

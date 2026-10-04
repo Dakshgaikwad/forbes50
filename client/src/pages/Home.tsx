@@ -54,7 +54,7 @@ function StoryMeta({
   return (
     <div className={`story-meta ${dark ? "story-meta--dark" : ""}`}>
       <span>{story.author}</span>
-      <span>Ã‚Â·</span>
+      <span>·</span>
       <span>{story.time}</span>
     </div>
   );
@@ -180,7 +180,7 @@ export default function Home() {
                 <div>
                   <h3>{item.title}</h3>
                   <span>
-                    {item.category} Ã‚Â· {item.time} read
+                    {item.category} · {item.time} read
                   </span>
                 </div>
                 <ChevronRight size={17} />
