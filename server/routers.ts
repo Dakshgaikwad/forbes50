@@ -164,9 +164,9 @@ export const appRouter = router({
       if (!dbObj) return { error: "No DB" };
       
       
-      const fsMod = await import('fs');
-      const pathMod = await import('path');
-      const raw = fsMod.readFileSync(pathMod.join(process.cwd(), 'server/data/forbes-homepage-bootstrap.json'), 'utf8');
+      
+      
+      const raw = fs.readFileSync(path.join(process.cwd(), 'server/data/forbes-homepage-bootstrap.json'), 'utf8');
       const bootstrap = JSON.parse(raw);
       
       const allArticles = await dbObj.select().from(articles);
