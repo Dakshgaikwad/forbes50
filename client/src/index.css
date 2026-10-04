@@ -223,9 +223,16 @@ a:hover .image-frame img { transform: scale(1.035); }
 .article-byline strong { font-weight: 700; }
 .author-avatar { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #d7d7d2; color: #444; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
 .author-avatar--large { width: 62px; height: 62px; }
-.article-hero { padding-bottom: 12px; }
+.article-hero { width: 100%; max-width: 950px; margin: 0 auto 12px auto; }
+@media (max-width: 1024px) {
+  .article-hero { max-width: 90vw; }
+}
+@media (max-width: 768px) {
+  .article-hero { width: 100%; max-width: 100%; }
+}
+
 .article-hero .image-frame { height: auto; aspect-ratio: auto; overflow: visible; background: transparent; }
-.article-hero .image-frame img { width: 100%; height: auto; object-fit: contain; }
+.article-hero .image-frame img { display: block; width: 100%; height: auto; object-fit: contain; }
 .image-caption { margin: 8px 0 0; color: #8a8a85; font-size: 10px; }
 .article-body-wrap { position: relative; width: min(910px, calc(100% - 64px)); margin: 35px auto 0; }
 .article-share { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; gap: 8px; }
