@@ -26,36 +26,7 @@ export const appRouter = router({
 
   editorial: router({
 
-    updateDakshImage: publicProcedure.query(async () => {
-      const dbObj = await db.getDb();
-      if (!dbObj) return { error: "No DB" };
-      
-      // Find the article
-      const targetSlug = 'the-next-generation-daksh-sagar-gaikwad-from-classrooms-to-a-global-stage';
-      const [article] = await dbObj.select().from(articles).where(eq(articles.slug, targetSlug));
-      
-      if (!article) return { error: "Article not found" };
-      
-      // Insert new media record
-      const [newMedia] = await dbObj.insert(media).values({
-        filename: 'daksh-sagar-gaikwad-the-next-generation-october-2026.jpg',
-        url: '/media/daksh-sagar-gaikwad-the-next-generation-october-2026.jpg',
-        fileKey: 'daksh-sagar-gaikwad-the-next-generation-october-2026.jpg',
-        mimeType: 'image/jpeg',
-        altText: 'October 2026 Forbes50 cover featuring Daksh Sagar Gaikwad and The Next Generation: From Classrooms to a Global Stage',
-        width: 1000,
-        height: 1294
-      }).returning({ id: media.id });
-      
-      // Update article to use new heroMediaId
-      await dbObj.update(articles).set({
-        heroMediaId: newMedia.id,
-        imageCaption: 'The Next Generation: From Classrooms to a Global Stage',
-        imageCredit: 'Daksh Sagar Gaikwad � The Next Generation'
-      }).where(eq(articles.id, article.id));
-      
-      return { success: true, newMediaId: newMedia.id };
-    }),
+    
 
     latest: publicProcedure.query(() => db.listPublishedArticles()),
     bySlug: publicProcedure.input(z.object({ slug: z.string().min(1).max(220) })).query(({ input }) => db.getPublishedArticleBySlug(input.slug)),

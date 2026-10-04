@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Link, useLocation, useRoute } from "wouter";
 import { useEffect } from 'react';
-function SEO({ title, description, url, image, jsonLd }: { title: string, description: string, url: string, image?: string, jsonLd?: any }) {
+function SEO({ title, description, url, image, imageWidth, imageHeight, imageAlt, jsonLd }: { title: string, description: string, url: string, image?: string, imageWidth?: number, imageHeight?: number, imageAlt?: string, jsonLd?: any }) {
   useEffect(() => {
     document.title = title;
     
@@ -38,6 +38,10 @@ function SEO({ title, description, url, image, jsonLd }: { title: string, descri
     setMeta('og:description', description, 'property');
     setMeta('og:url', url, 'property');
     setMeta('og:image', image, 'property');
+    setMeta('og:image:secure_url', image, 'property');
+    if (imageWidth) setMeta('og:image:width', String(imageWidth), 'property');
+    if (imageHeight) setMeta('og:image:height', String(imageHeight), 'property');
+    if (imageAlt) setMeta('og:image:alt', imageAlt, 'property');
     setMeta('twitter:card', 'summary_large_image');
     setMeta('twitter:title', title);
     setMeta('twitter:description', description);
@@ -164,11 +168,14 @@ export function ArticlePage() {
   const articleUrl = `${siteUrl}/article/${story.slug}`;
   
   const seoElement = <SEO 
-    title={story.title}
-    description={story.summary}
-    url={articleUrl}
-    image={story.image ? (story.image.startsWith('http') ? story.image : siteUrl + story.image) : ''}
-    jsonLd={{
+      title={story.title}
+      description={story.summary}
+      url={articleUrl}
+      image={story.image ? (story.image.startsWith('http') ? story.image : siteUrl + story.image) : ''}
+      imageWidth={article.heroMedia?.width || undefined}
+      imageHeight={article.heroMedia?.height || undefined}
+      imageAlt={article.heroMedia?.altText || story.title}
+      jsonLd={{
       "@context": "https://schema.org",
       "@type": "NewsArticle",
       "mainEntityOfPage": {
@@ -180,8 +187,11 @@ export function ArticlePage() {
         "@type": "ImageObject",
         "url": story.image.startsWith('http') ? story.image : siteUrl + story.image,
         "contentUrl": story.image.startsWith('http') ? story.image : siteUrl + story.image,
-        "license": "https://www.forbes50.com/license",
-        "acquireLicensePage": "https://www.forbes50.com/license"
+        "license": "https://www.forbes50.com/content-license",
+          "acquireLicensePage": "https://www.forbes50.com/content-license",
+          "caption": article.article.imageCaption || article.heroMedia?.altText || story.title,
+          "name": article.article.imageCredit || story.title,
+          "representativeOfPage": true
       } : undefined,
       "datePublished": article.article.publishAt?.toISOString(),
       "dateModified": article.article.modifiedAt?.toISOString() || article.article.publishAt?.toISOString(),
