@@ -129,7 +129,8 @@ function feedUrls() {
 async function readFeed(url: string): Promise<FeedArticle[]> {
   const response = await fetch(url, { headers: { accept: "application/json, application/rss+xml, application/xml, text/xml" } });
   if (!response.ok) throw new Error(`Editorial feed returned HTTP ${response.status}`);
-  const body = await response.text();
+  const buffer = await response.arrayBuffer();
+  const body = new TextDecoder("utf-8").decode(buffer);
   const contentType = response.headers.get("content-type") ?? "";
   return contentType.includes("xml") || body.trim().startsWith("<") ? normalizeXml(body) : normalizeJson(JSON.parse(body));
 }
