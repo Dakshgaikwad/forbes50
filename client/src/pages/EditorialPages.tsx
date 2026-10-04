@@ -178,6 +178,7 @@ export function ArticlePage() {
       "image": story.image ? {
         "@type": "ImageObject",
         "url": story.image.startsWith('http') ? story.image : siteUrl + story.image,
+        "contentUrl": story.image.startsWith('http') ? story.image : siteUrl + story.image,
         "license": "https://www.forbes50.com/license",
         "acquireLicensePage": "https://www.forbes50.com/license"
       } : undefined,
