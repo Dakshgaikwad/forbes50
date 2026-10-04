@@ -39,7 +39,7 @@ async function startServer() {
   
   app.get("/rss.xml", async (_req, res) => {
     try {
-      const siteUrl = ENV.siteUrl || "https://forbes50.com";
+      const siteUrl = ENV.siteUrl || "https://www.forbes50.com";
       const dbObj = await db.getDb();
       if (!dbObj) {
         return res.status(500).send("Database not configured");
@@ -73,7 +73,7 @@ async function startServer() {
   });
 
   app.get("/robots.txt", (_req, res) => {
-    const siteUrl = ENV.siteUrl || "https://forbes50.com";
+    const siteUrl = ENV.siteUrl || "https://www.forbes50.com";
     res.type("text/plain").send(`User-agent: *
 Allow: /
 Disallow: /admin
@@ -84,14 +84,22 @@ Sitemap: ${siteUrl}/sitemap.xml
 `);
   });
   app.get("/sitemap.xml", async (_req, res) => {
-    const siteUrl = ENV.siteUrl || "https://forbes50.com";
-    const entities = await db.listPublishedSiteEntities();
+    const siteUrl = ENV.siteUrl || "https://www.forbes50.com";
+    const articles = await db.listPublishedArticles(1000);
     const categories = ["business", "entrepreneurship", "billionaires", "money", "innovation", "technology", "leadership", "lifestyle", "real-estate", "education", "healthcare", "ai", "careers", "politics", "reviews", "lists", "advisor", "digital-assets", "games", "newsletters", "finance", "markets", "startups", "investing", "companies", "culture", "opinion", "interviews"];
     const basePaths = ["", "rankings", "people/daksh-sagar-gaikwad", ...categories];
-    const urls = [
-      ...basePaths,
-      ...entities.articles.map(item => `article/${item.slug}`)
-    ].map(path => `<url><loc>${siteUrl}/${path}</loc></url>`).join("");
+    
+    let urls = basePaths.map(path => `<url><loc>${siteUrl}/${path}</loc></url>`).join("");
+    
+    urls += articles.map(item => {
+      let xml = `<url><loc>${siteUrl}/article/${item.article.slug}</loc>`;
+      if (item.heroMedia?.url) {
+        xml += `<image:image><image:loc>${item.heroMedia.url.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</image:loc></image:image>`;
+      }
+      xml += `</url>`;
+      return xml;
+    }).join("");
+    
     res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}</urlset>`);
   });
   // tRPC API

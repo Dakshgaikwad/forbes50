@@ -190,10 +190,10 @@ export function ArticlePage() {
       },
       "publisher": {
         "@type": "Organization",
-        "name": "forbes50.com",
-        "logo": {
-          "@type": "ImageObject",
-          "url": `${siteUrl}/logo.png`
+        "name": "FORBES50",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.forbes50.com/favicon.jpg"
         }
       }
     }}
