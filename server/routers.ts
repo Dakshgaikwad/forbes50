@@ -1,3 +1,5 @@
+import * as fs from "fs";
+import * as path from "path";
 ﻿import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
@@ -73,8 +75,8 @@ export const appRouter = router({
       const dbObj = await db.getDb();
       if (!dbObj) return { error: "No DB" };
       
-      const fs = require('fs');
-      const path = require('path');
+      
+      
       const bootstrapPath = path.join(process.cwd(), 'server/data/forbes-homepage-bootstrap.json');
       const raw = fs.readFileSync(bootstrapPath, 'utf8');
       const bootstrap = JSON.parse(raw);
