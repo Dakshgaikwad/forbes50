@@ -1,4 +1,4 @@
-import { and, desc, eq, like, or } from "drizzle-orm";
+﻿import { and, desc, eq, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { InsertUser, articles, articleTags, authors, categories, media, newsletters, tags, users, subscriptions, auditLogs } from "../drizzle/schema";
@@ -103,7 +103,7 @@ export async function listPublishedArticles(limit = 50) {
     .leftJoin(categories, eq(articles.categoryId, categories.id))
     .leftJoin(media, eq(articles.heroMediaId, media.id))
     .where(eq(articles.status, "published"))
-    .orderBy(desc(articles.publishAt), desc(articles.createdAt))
+    .orderBy(sql`${articles.publishAt} DESC NULLS LAST`, desc(articles.createdAt))
     .limit(limit);
 }
 
@@ -220,7 +220,7 @@ export async function searchPublishedArticles(term: string, limit = 20) {
       like(authors.name, pattern), 
       like(categories.name, pattern)
     )))
-    .orderBy(desc(articles.publishAt))
+    .orderBy(sql`${articles.publishAt} DESC NULLS LAST`)
     .limit(limit);
 }
 
