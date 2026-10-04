@@ -47,6 +47,28 @@ export const appRouter = router({
     })).mutation(({ input }) => db.createArticle({ ...input, status: "draft" })),
     update: adminProcedure.input(z.object({ id: z.number().int().positive(), values: z.record(z.string(), z.unknown()) })).mutation(({ input }) => db.updateArticle(input.id, input.values as Partial<typeof import("../drizzle/schema").articles.$inferInsert>)),
     setStatus: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["draft", "review", "approved", "scheduled", "published", "archived"]) })).mutation(({ input }) => db.setArticleStatus(input.id, input.status)),
+    dumpDaksh: publicProcedure.query(async () => {
+      const dbObj = await db.getDb();
+      if (!dbObj) return { error: "No DB" };
+      const article = await dbObj.select().from(articles).where(eq(articles.id, 204)).limit(1);
+      return article[0];
+    }),
+    testDb: publicProcedure.query(async () => {
+      const dbObj = await db.getDb();
+      if (!dbObj) return { error: "No DB" };
+      
+      const res1 = await dbObj.execute(db.sql`SHOW server_encoding`);
+      const res2 = await dbObj.execute(db.sql`SHOW client_encoding`);
+      
+      const before = await dbObj.select().from(articles).where(eq(articles.id, 204)).limit(1);
+      
+      return { 
+        server: res1, 
+        client: res2, 
+        dakshLength: before[0]?.body?.length,
+        hasFffd: before[0]?.body?.includes('�')
+      };
+    }),
     dbCleanup: publicProcedure.query(async () => {
       const dbObj = await db.getDb();
       if (!dbObj) return { error: "No DB" };
