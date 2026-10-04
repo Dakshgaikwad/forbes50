@@ -32,7 +32,7 @@ function Router() {
     <Route path="/signup" component={() => <AuthPage mode="signup" />} />
     <Route path="/register" component={() => <AuthPage mode="signup" />} />
     <Route path="/forgot-password" component={() => <AuthPage mode="forgot" />} />
-    <Route path="/subscription" component={CheckoutPage} />
+    <Route path="/subscription" component={() => <UtilityPage eyebrow="Membership" title="A sharper view of what comes next." description="Forbes50 premium subscriptions are currently accessed via private enterprise provisioning. Public checkout is currently disabled." />} />
     <Route path="/admin" component={AdminPage} />
     {categories.map((category) => <Route key={category} path={`/${category}`} component={CategoryPage} />)}
     <Route path="/404" component={() => <UtilityPage eyebrow="404" title="This story doesn't exist." description="The page you are looking for may have moved, or it may not have been published yet." />} />

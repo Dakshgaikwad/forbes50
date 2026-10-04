@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+﻿import { useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -32,9 +32,9 @@ function StoryMeta({
   return (
     <div className="story-meta">
       <span>{author}</span>
-      <span>Ã‚Â·</span>
+      <span>Ãƒâ€šÃ‚Â·</span>
       <span>{date}</span>
-      <span>Ã‚Â·</span>
+      <span>Ãƒâ€šÃ‚Â·</span>
       <span>{time}</span>
     </div>
   );
@@ -68,10 +68,12 @@ function mapEditorialStory(item: { article: { id: number; slug: string; title: s
 export function ArticlePage() {
   const [, params] = useRoute<{ slug: string }>("/article/:slug");
   const articleQuery = trpc.editorial.bySlug.useQuery(
-    { slug: params?.slug ?? "" },
+    { slug: params?.slug ? decodeURIComponent(params.slug) : "" },
     { enabled: Boolean(params?.slug) }
   );
   const latestQuery = trpc.editorial.latest.useQuery();
+  const [saved, setSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
   const article = articleQuery.data;
   if (articleQuery.isLoading)
     return (
@@ -86,13 +88,11 @@ export function ArticlePage() {
     return (
       <ForbesShell>
         <div className="utility-page container-narrow">
-          <p className="eyebrow">404</p>
+          <p className="eyebrow">ARTICLE NOT FOUND</p>
           <h1>This story doesn&apos;t exist.</h1>
           <p className="utility-page__dek">
             The article may have moved, or it may not have been published.
-          </p>
-        </div>
-      </ForbesShell>
+          </p><div style={{ marginTop: 24, display: "flex", gap: 12 }}><Link href="/" className="button button--dark">Back to Home</Link></div></div></ForbesShell>
     );
   const story = {
     id: String(article.article.id),
@@ -106,11 +106,9 @@ export function ArticlePage() {
         dateStyle: "long",
       }) ?? "",
     time: "",
-    image: "",
+    image: article.heroMedia?.url ?? "",
   };
   const relatedStories = (latestQuery.data ?? []).map(mapEditorialStory).filter(item => item.id !== story.id).slice(0, 3);
-  const [saved, setSaved] = useState(false);
-  const [copied, setCopied] = useState(false);
   return (
     <ForbesShell>
       <article className="article-page">
@@ -318,7 +316,7 @@ export function CategoryPage() {
                 <div>
                   <h3>{story.title}</h3>
                   <span>
-                    {story.category} Ã‚Â· {story.time}
+                    {story.category} Ãƒâ€šÃ‚Â· {story.time}
                   </span>
                 </div>
                 <ChevronRight size={16} />
@@ -411,7 +409,7 @@ export function ProfilePage({
   const latestQuery = trpc.editorial.latest.useQuery();
   const stories = (latestQuery.data ?? []).map(mapEditorialStory);
 
-  // Daksh Sagar Gaikwad Ã¢â‚¬â€ facts drawn only from the uploaded poster/authorized source material
+  // Daksh Sagar Gaikwad ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â facts drawn only from the uploaded poster/authorized source material
   const isDaksh = resolvedSlug === "daksh-sagar-gaikwad";
 
   return (
@@ -430,15 +428,15 @@ export function ProfilePage({
           </div>
           <div>
             <p className="eyebrow">
-              {isDaksh ? "Entrepreneurship Ã‚Â· Special Profile" : company ? "Company profile" : "People profile"}
+              {isDaksh ? "Entrepreneurship Ãƒâ€šÃ‚Â· Special Profile" : company ? "Company profile" : "People profile"}
             </p>
             <h1>{isDaksh ? "Daksh Sagar Gaikwad" : company ? "Company Profile" : "People Profile"}</h1>
             <p className="profile-header__role">
               {isDaksh
                 ? "Co-Founder & Founding Engineer, Cytheia"
                 : company
-                ? "Industry Ã‚Â· Location"
-                : "Role Ã‚Â· Organization"}
+                ? "Industry Ãƒâ€šÃ‚Â· Location"
+                : "Role Ãƒâ€šÃ‚Â· Organization"}
             </p>
             <p className="profile-header__bio">
               {isDaksh
@@ -462,7 +460,7 @@ export function ProfilePage({
                     and applied electronics, with collaborative projects alongside teams at IIT Bombay and IIT Delhi.
                   </p>
                   <p>
-                    Gaikwad represents a new generation of Indian builders Ã¢â‚¬â€ those who move fluidly between the academic
+                    Gaikwad represents a new generation of Indian builders ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â those who move fluidly between the academic
                     and the applied, treating the classroom as a launchpad rather than a destination. His focus: solving
                     real problems through technology and contributing to global impact from an early stage.
                   </p>
@@ -542,13 +540,13 @@ export function ProfilePage({
               {isDaksh ? (
                 <>
                   <dt>Focus</dt>
-                  <dd>AI Ã‚Â· Electronics Ã‚Â· Innovation</dd>
+                  <dd>AI Ãƒâ€šÃ‚Â· Electronics Ãƒâ€šÃ‚Â· Innovation</dd>
                   <dt>Company</dt>
                   <dd>Cytheia</dd>
                   <dt>Role</dt>
                   <dd>Co-Founder & Founding Engineer</dd>
                   <dt>Collaborations</dt>
-                  <dd>IIT Bombay Ã‚Â· IIT Delhi</dd>
+                  <dd>IIT Bombay Ãƒâ€šÃ‚Â· IIT Delhi</dd>
                   <dt>Category</dt>
                   <dd>Student Entrepreneur</dd>
                 </>

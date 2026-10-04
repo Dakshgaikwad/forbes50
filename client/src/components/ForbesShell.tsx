@@ -300,6 +300,7 @@ export default function ForbesShell({ children }: ForbesShellProps) {
               <Link href="/leadership">Leadership</Link>
               <Link href="/innovation">Innovation</Link>
               <Link href="/rankings">Rankings</Link>
+              <Link href="/people/daksh-sagar-gaikwad" className="text-muted">Featured: Daksh Sagar Gaikwad</Link>
             </div>
             <div>
               <p className="eyebrow">Company</p>
