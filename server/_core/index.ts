@@ -56,7 +56,7 @@ Sitemap: ${siteUrl}/sitemap.xml
       ...basePaths,
       ...entities.articles.map(item => `article/${item.slug}`)
     ].map(path => `<url><loc>${siteUrl}/${path}</loc></url>`).join("");
-    res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
+    res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}</urlset>`);
   });
   // tRPC API
   app.use(

@@ -174,7 +174,12 @@ export function ArticlePage() {
         "@id": articleUrl
       },
       "headline": story.title,
-      "image": story.image ? [story.image.startsWith('http') ? story.image : siteUrl + story.image] : [],
+      "image": story.image ? {
+        "@type": "ImageObject",
+        "url": story.image.startsWith('http') ? story.image : siteUrl + story.image,
+        "license": "https://www.forbes50.com/license",
+        "acquireLicensePage": "https://www.forbes50.com/license"
+      } : undefined,
       "datePublished": article.article.publishAt?.toISOString(),
       "dateModified": article.article.modifiedAt?.toISOString() || article.article.publishAt?.toISOString(),
       "author": {
@@ -221,7 +226,7 @@ export function ArticlePage() {
         <div className="article-hero container-wide">
           <Image
             src={story.image}
-            alt={`${story.category} editorial photograph`}
+            alt={story.title.includes('Daksh Sagar Gaikwad') ? "Forbes50 special profile cover featuring Daksh Sagar Gaikwad � The Next Generation" : `${story.category} editorial photograph`}
           />
           {article.article.imageCaption && <p className="image-caption">{article.article.imageCaption}</p>}
         </div>
