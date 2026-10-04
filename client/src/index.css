@@ -228,7 +228,7 @@ a:hover .image-frame img { transform: scale(1.035); }
 .image-caption { margin: 8px 0 0; color: #8a8a85; font-size: 10px; }
 .article-body-wrap { position: relative; width: min(910px, calc(100% - 64px)); margin: 35px auto 0; }
 .article-share { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; gap: 8px; }
-.article-share button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--line); color: #555; }
+.article-share button, .article-share .share-button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--line); color: #555; }
 .article-share button:hover, .article-share button.is-active { background: #111; border-color: #111; color: #fff; }
 .share-tooltip { position: absolute; left: 46px; white-space: nowrap; padding: 8px 9px; background: #111; color: #fff; font-size: 10px; }
 .article-body { width: min(700px, calc(100% - 100px)); margin: 0 auto; font: 400 19px/1.78 var(--serif); }
