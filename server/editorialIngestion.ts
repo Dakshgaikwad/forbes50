@@ -158,7 +158,7 @@ export async function ingestAuthorizedFeed(): Promise<IngestionResult> {
         return officialTitle === title || (title.length > 30 && (officialTitle.includes(title) || title.includes(officialTitle)));
       });
       if (match && match.sourceUrl) matchedUrls.add(match.sourceUrl);
-      return { ...item, ...(match ?? {}), title: item.title, author: match?.author ?? item.author, dek: match?.dek ?? item.dek, category: match?.category ?? item.category, sourceId: match?.sourceId, sourceUrl: match?.sourceUrl, canonicalUrl: match?.canonicalUrl, heroImageUrl: match?.heroImageUrl, publishAt: match?.publishAt ?? item.publishedDate };
+      return { ...item, ...(match ?? {}), title: item.title, author: match?.author ?? item.author, dek: match?.dek ?? item.dek, category: match?.category ?? item.category, sourceId: match?.sourceId, sourceUrl: match?.sourceUrl, canonicalUrl: match?.canonicalUrl, heroImageUrl: match?.heroImageUrl ?? item.heroImageUrl, publishAt: match?.publishAt ?? item.publishedDate };
     });
     const remainingFeed = feedArticles.filter(f => f.sourceUrl && !matchedUrls.has(f.sourceUrl));
     targets.push(...(remainingFeed as any[]));
