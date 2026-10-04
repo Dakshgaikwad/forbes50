@@ -21,7 +21,7 @@ function useSEO({ title, description, url, image, jsonLd }: { title: string, des
   useEffect(() => {
     document.title = title;
     
-    const setMeta = (name: string, content: string, attribute = 'name') => {
+    const setMeta = (name: string, content: string | undefined, attribute = 'name') => {
       if (!content) return;
       let el = document.querySelector(`meta[${attribute}="${name}"]`);
       if (!el) {
