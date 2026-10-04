@@ -1,3 +1,4 @@
+﻿import React from 'react';
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
@@ -219,7 +220,7 @@ export default function ForbesShell({ children }: ForbesShellProps) {
                   placeholder="Search Forbes50"
                   aria-label="Search Forbes50"
                 />
-                <kbd>⌘ K</kbd>
+                <kbd>âŒ˜ K</kbd>
               </div>
               <div className="search-results">
                 {results.length ? (
@@ -229,14 +230,12 @@ export default function ForbesShell({ children }: ForbesShellProps) {
                       href={`/article/${article.slug}`}
                       key={article.id}
                     >
-                      <div className="search-result__image">
-                        <img src={heroMedia?.url ?? ""} alt="" />
-                      </div>
+                      <div className="search-result__image" style={{ background: !heroMedia?.url ? "var(--line)" : "transparent" }}>{heroMedia?.url && <img src={heroMedia.url} alt="" />}</div>
                       <div>
                         <span className="eyebrow">{category?.name ?? "News"}</span>
                         <h3>{article.title}</h3>
                         <p>
-                          {author?.name ?? "Forbes50 newsroom"} · {article.publishAt?.toLocaleDateString("en-US") ?? ""}
+                          {author?.name ?? "Forbes50 newsroom"} Â· {article.publishAt?.toLocaleDateString("en-US") ?? ""}
                         </p>
                       </div>
                       <ArrowUpRight size={16} />
@@ -341,10 +340,46 @@ export default function ForbesShell({ children }: ForbesShellProps) {
           </div>
         </div>
         <div className="container-wide site-footer__bottom">
-          <span>© 2026 FORBES50 Media Group.</span>
-          <span>Editorial standards · Do not reproduce without permission</span>
+          <span>Â© 2026 FORBES50 Media Group.</span>
+          <span>Editorial standards Â· Do not reproduce without permission</span>
         </div>
       </footer>
+    </div>
+  );
+}
+
+function FooterNewsletter() {
+  const [email, setEmail] = React.useState("");
+  const mutation = trpc.newsletter.subscribe.useMutation();
+
+  return (
+    <div className="footer-newsletter">
+      <p className="eyebrow">The FORBES50 Brief</p>
+      <h3>The week in business, markets and technology.</h3>
+      <form
+        onSubmit={event => {
+          event.preventDefault();
+          mutation.mutate({ email, source: "footer" });
+        }}
+      >
+        <div className="newsletter-input">
+          <Mail size={15} />
+          <input
+            name="email"
+            type="email"
+            required
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            placeholder="Email address"
+            aria-label="Email address"
+            disabled={mutation.isPending || mutation.isSuccess}
+          />
+          <button type="submit" aria-label="Subscribe" disabled={mutation.isPending || mutation.isSuccess}>
+            <ArrowUpRight size={16} />
+          </button>
+        </div>
+      </form>
+      {mutation.isSuccess && <small style={{display: 'block', marginTop: 12}}>Thank you for subscribing.</small>}
     </div>
   );
 }

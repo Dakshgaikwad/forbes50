@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -44,10 +44,15 @@ function Image({
   alt,
   className = "",
 }: {
-  src: string;
+  src: string | null | undefined;
   alt: string;
   className?: string;
 }) {
+  if (!src) {
+    return (
+      <div className={`image-frame ${className}`} style={{ background: 'var(--line)' }}></div>
+    );
+  }
   return (
     <div className={`image-frame ${className}`}>
       <img src={src} alt={alt} loading="eager" />

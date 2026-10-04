@@ -1,10 +1,11 @@
-﻿import {
+import {
   ArrowUpRight,
   Bookmark,
   ChevronRight,
   Clock3,
   TrendingUp,
 } from "lucide-react";
+import React from "react";
 import { Link } from "wouter";
 import ForbesShell from "@/components/ForbesShell";
 import { IMAGES } from "@/lib/content";
@@ -27,10 +28,15 @@ function Image({
   alt,
   className = "",
 }: {
-  src: string;
+  src: string | null | undefined;
   alt: string;
   className?: string;
 }) {
+  if (!src) {
+    return (
+      <div className={`image-frame ${className}`} style={{ background: 'var(--line)' }}></div>
+    );
+  }
   return (
     <div className={`image-frame ${className}`}>
       <img src={src} alt={alt} loading="eager" />
@@ -72,8 +78,14 @@ export default function Home() {
   if (!stories.length) return <ForbesShell><div className="container-wide homepage"><section className="homepage-intro"><div><p className="eyebrow">The global business briefing</p><h1>Business moves<br /><em>the world forward.</em></h1></div><p className="homepage-intro__dek">No published articles are currently available.</p></section></div></ForbesShell>;
   const [lead, ...supporting] = stories;
   const latestFeature = stories[4] ?? lead;
-  const businessFeature = stories[6] ?? lead;
-  const technologyFeature = stories[1] ?? lead;
+  const technologyFeature = stories.find(s => s.category.toLowerCase() === 'technology') ?? lead;
+
+  const groupedStories = stories.reduce((acc, story) => {
+    if (!acc[story.category]) acc[story.category] = [];
+    acc[story.category].push(story);
+    return acc;
+  }, {} as Record<string, Story[]>);
+
   return (
     <ForbesShell>
       {/* Market data provider integration pending. Configure MARKET_DATA_API_KEY to enable ticker. */}
@@ -200,20 +212,20 @@ export default function Home() {
           </div>
         </section>
 
-        <EditorialSection
-          title="Business"
-          eyebrow="The boardroom"
-          intro="The decisions, systems and people reshaping how companies compete."
-          featured={businessFeature}
-          support={stories.slice(2, 5)}
-        />
-        <EditorialSection
-          title="Technology"
-          eyebrow="The new infrastructure"
-          intro="The ideas and engineering changing the economics of the world."
-          featured={technologyFeature}
-          support={stories.slice(0, 3)}
-        />
+        {Object.entries(groupedStories).map(([categoryName, categoryStories]) => {
+          if (categoryStories.length < 1) return null;
+          const [catFeatured, ...catSupport] = categoryStories;
+          return (
+            <EditorialSection
+              key={categoryName}
+              title={categoryName}
+              eyebrow={`${categoryName} stories`}
+              intro={`The latest reporting and analysis in ${categoryName}.`}
+              featured={catFeatured}
+              support={catSupport.slice(0, 3)}
+            />
+          );
+        })}
 
         <section className="finance-band section-rule-top">
           <div className="finance-band__intro">
@@ -242,63 +254,55 @@ export default function Home() {
               Explore rankings <ArrowUpRight size={14} />
             </Link>
           </div>
-          <div className="ranking-preview__grid">
-            <div>
-              <h3>50 Under 50</h3>
-              <p>
-                Founders and operators defining the next chapter of business.
-              </p>
-              <Link href="/rankings" className="text-link">
-                View list <ArrowUpRight size={14} />
-              </Link>
-            </div>
-            <div>
-              <h3>Founders to Watch</h3>
-              <p>People worth knowing before they are household names.</p>
-              <Link href="/rankings" className="text-link">
-                View list <ArrowUpRight size={14} />
-              </Link>
-            </div>
-            <div>
-              <h3>Top Technology Leaders</h3>
-              <p>
-                The builders translating technical ambition into durable
-                organizations.
-              </p>
-              <Link href="/rankings" className="text-link">
-                View list <ArrowUpRight size={14} />
-              </Link>
-            </div>
+          <div className="ranking-preview__grid" style={{ display: 'block', padding: '40px 0', textAlign: 'center' }}>
+            <p style={{ color: 'var(--muted)' }}>The comprehensive directory of leaders and innovators is updated annually.</p>
+            <Link href="/rankings" className="button button--outline" style={{ marginTop: 16 }}>
+              View all lists <ArrowUpRight size={14} />
+            </Link>
           </div>
         </section>
 
-        <section className="newsletter-module section-rule-top">
-          <div>
-            <p className="eyebrow">The essential briefing</p>
-            <h2>The FORBES50 Brief</h2>
-            <p>
-              Business, markets and technology stories worth your attention,
-              delivered twice a week.
-            </p>
-          </div>
-          <form onSubmit={event => event.preventDefault()}>
-            <label htmlFor="home-email">Email address</label>
-            <div className="newsletter-field">
-              <input
-                id="home-email"
-                type="email"
-                placeholder="you@company.com"
-                required
-              />
-              <button className="button button--dark" type="submit">
-                Subscribe <ArrowUpRight size={15} />
-              </button>
-            </div>
-            <small>Subscription service is not configured.</small>
-          </form>
-        </section>
+        <NewsletterSection />
       </div>
     </ForbesShell>
+  );
+}
+
+function NewsletterSection() {
+  const [email, setEmail] = React.useState("");
+  const mutation = trpc.newsletter.subscribe.useMutation();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    mutation.mutate({ email, source: "homepage" });
+  };
+
+  return (
+    <section className="newsletter-module section-rule-top">
+      <div>
+        <p className="eyebrow">The essential briefing</p>
+        <h2>The FORBES50 Brief</h2>
+        <p>Business, markets and technology stories worth your attention, delivered twice a week.</p>
+      </div>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="home-email">Email address</label>
+        <div className="newsletter-field">
+          <input
+            id="home-email"
+            type="email"
+            value={email}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+            placeholder="you@company.com"
+            required
+            disabled={mutation.isPending || mutation.isSuccess}
+          />
+          <button className="button button--dark" type="submit" disabled={mutation.isPending || mutation.isSuccess}>
+            {mutation.isPending ? "Submitting..." : mutation.isSuccess ? "Subscribed!" : "Subscribe"} <ArrowUpRight size={15} />
+          </button>
+        </div>
+        <small>{mutation.isSuccess ? "Thank you for subscribing." : mutation.isError ? "An error occurred." : "Join our free editorial newsletter."}</small>
+      </form>
+    </section>
   );
 }
 
