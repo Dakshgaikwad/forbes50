@@ -1,7 +1,7 @@
 import { and, desc, eq, like, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { InsertUser, articles, articleTags, authors, categories, media, tags, users } from "../drizzle/schema";
+import { InsertUser, articles, articleTags, authors, categories, media, newsletters, tags, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -233,3 +233,27 @@ export async function updateArticle(id: number, input: Partial<typeof articles.$
 export async function setArticleStatus(id: number, status: typeof articles.$inferSelect.status) {
   return updateArticle(id, { status, publishAt: status === "published" ? new Date() : undefined });
 }
+
+export async function upsertNewsletterSubscriber(input: {
+  email: string;
+  name?: string;
+  source?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not configured");
+  const result = await db
+    .insert(newsletters)
+    .values({
+      email: input.email.toLowerCase().trim(),
+      name: input.name ?? null,
+      source: input.source ?? "website",
+      status: "subscribed",
+    })
+    .onConflictDoUpdate({
+      target: newsletters.email,
+      set: { status: "subscribed", name: input.name ?? undefined },
+    })
+    .returning({ id: newsletters.id });
+  return { success: true, id: result[0]?.id };
+}
+

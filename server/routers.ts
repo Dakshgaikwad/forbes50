@@ -49,11 +49,21 @@ export const appRouter = router({
   }),
 
   // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
+  // todo: router({\r
+  //   list: protectedProcedure.query(({ ctx }) =>\r
+  //     db.getUserTodos(ctx.user.id)\r
+  //   ),\r
   // }),
+
+  newsletter: router({
+    subscribe: publicProcedure
+      .input(z.object({
+        email: z.string().email(),
+        source: z.string().optional(),
+        name: z.string().optional(),
+      }))
+      .mutation(({ input }) => db.upsertNewsletterSubscriber(input)),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

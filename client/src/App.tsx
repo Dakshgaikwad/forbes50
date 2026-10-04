@@ -7,12 +7,21 @@ import Home from "./pages/Home";
 import AdminPage from "./pages/Admin";
 import { ArticlePage, CategoryPage, ProfilePage, RankingPage, UtilityPage } from "./pages/EditorialPages";
 
-const categories = ["business", "finance", "markets", "technology", "entrepreneurship", "startups", "leadership", "innovation", "investing", "companies", "culture", "lists", "opinion", "interviews"];
+// Full editorial IA — all category routes
+const categories = [
+  "business", "entrepreneurship", "billionaires", "money", "innovation",
+  "technology", "leadership", "lifestyle", "real-estate", "education",
+  "healthcare", "ai", "careers", "politics", "reviews", "lists",
+  "advisor", "digital-assets", "games", "newsletters", "finance",
+  "markets", "startups", "investing", "companies", "culture", "opinion", "interviews",
+];
 
 function Router() {
   return <Switch>
     <Route path="/" component={Home} />
     <Route path="/article/:slug" component={ArticlePage} />
+    {/* Named person profiles — add specific slugs before the catch-all */}
+    <Route path="/people/daksh-sagar-gaikwad" component={() => <ProfilePage type="person" slug="daksh-sagar-gaikwad" />} />
     <Route path="/rankings" component={RankingPage} />
     <Route path="/people/:slug" component={() => <ProfilePage type="person" />} />
     <Route path="/companies/:slug" component={() => <ProfilePage type="company" />} />

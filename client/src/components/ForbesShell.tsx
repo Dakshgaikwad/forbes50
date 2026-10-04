@@ -70,7 +70,7 @@ export default function ForbesShell({ children }: ForbesShellProps) {
       <header className={`publication-header ${compact ? "is-compact" : ""}`}>
         <div className="utility-bar">
           <div className="container-wide utility-bar__inner">
-            <span>Saturday, September 27, 2026</span>
+            <span>{new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</span>
             <span className="utility-bar__signal">
               <i /> Markets delayed · Data unavailable
             </span>
@@ -119,8 +119,8 @@ export default function ForbesShell({ children }: ForbesShellProps) {
         </div>
         <nav className="topic-nav" aria-label="Primary navigation">
           <div className="container-wide topic-nav__inner">
-            {categories.slice(0, 9).map(category => (
-              <Link key={category} href={`/${category.toLowerCase()}`}>
+            {categories.slice(0, 10).map(category => (
+              <Link key={category} href={`/${category.toLowerCase().replace(/ /g, "-")}`}>
                 {category}
               </Link>
             ))}
@@ -143,7 +143,7 @@ export default function ForbesShell({ children }: ForbesShellProps) {
               <p className="eyebrow">Explore FORBES50</p>
               <div className="mega-menu__grid">
                 {categories.map(category => (
-                  <Link key={category} href={`/${category.toLowerCase()}`}>
+                  <Link key={category} href={`/${category.toLowerCase().replace(/ /g, "-")}`}>
                     {category}
                     <ChevronRight size={13} />
                   </Link>
@@ -275,10 +275,14 @@ export default function ForbesShell({ children }: ForbesShellProps) {
             <div>
               <p className="eyebrow">Explore</p>
               <Link href="/business">Business</Link>
+              <Link href="/entrepreneurship">Entrepreneurship</Link>
               <Link href="/technology">Technology</Link>
+              <Link href="/ai">AI</Link>
               <Link href="/finance">Finance</Link>
               <Link href="/markets">Markets</Link>
+              <Link href="/billionaires">Billionaires</Link>
               <Link href="/leadership">Leadership</Link>
+              <Link href="/innovation">Innovation</Link>
               <Link href="/rankings">Rankings</Link>
             </div>
             <div>

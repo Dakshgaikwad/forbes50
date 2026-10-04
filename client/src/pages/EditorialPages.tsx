@@ -175,9 +175,11 @@ export function ArticlePage() {
                 <p className="eyebrow">Written by</p>
                 <h3>{story.author}</h3>
                 {article.author?.bio && <p>{article.author.bio}</p>}
-                <Link href="/people/alex-morgan" className="text-link">
-                  View profile <ArrowUpRight size={14} />
-                </Link>
+                {article.author?.slug && (
+                  <Link href={`/people/${article.author.slug}`} className="text-link">
+                    View profile <ArrowUpRight size={14} />
+                  </Link>
+                )}
               </div>
             </div>
           </div>
@@ -393,12 +395,20 @@ export function RankingPage() {
 
 export function ProfilePage({
   type = "person",
+  slug,
 }: {
   type?: "person" | "company";
+  slug?: string;
 }) {
+  const [, params] = useRoute<{ slug: string }>("/:type/:slug");
+  const resolvedSlug = slug ?? params?.slug;
   const company = type === "company";
   const latestQuery = trpc.editorial.latest.useQuery();
   const stories = (latestQuery.data ?? []).map(mapEditorialStory);
+
+  // Daksh Sagar Gaikwad — facts drawn only from the uploaded poster/authorized source material
+  const isDaksh = resolvedSlug === "daksh-sagar-gaikwad";
+
   return (
     <ForbesShell>
       <div className="profile-page container-wide">
@@ -407,78 +417,146 @@ export function ProfilePage({
         </Link>
         <div className="profile-header">
           <div className="profile-header__portrait">
-            <img src={company ? IMAGES.fab : IMAGES.leader2} alt="" />
+            {isDaksh ? (
+              <img src="/daksh-sagar-gaikwad-cover.jpg" alt="Daksh Sagar Gaikwad" />
+            ) : (
+              <img src={company ? IMAGES.fab : IMAGES.leader2} alt="" />
+            )}
           </div>
           <div>
             <p className="eyebrow">
-              {company
-                ? "Company profile"
-                : "People profile"}
+              {isDaksh ? "Entrepreneurship · Special Profile" : company ? "Company profile" : "People profile"}
             </p>
-            <h1>{company ? "Nova Systems" : "Sofia Laurent"}</h1>
+            <h1>{isDaksh ? "Daksh Sagar Gaikwad" : company ? "Company Profile" : "People Profile"}</h1>
             <p className="profile-header__role">
-              {company
-                ? "Advanced technology · Singapore"
-                : "Managing Partner, Cinder Capital"}
+              {isDaksh
+                ? "Co-Founder & Founding Engineer, Cytheia"
+                : company
+                ? "Industry · Location"
+                : "Role · Organization"}
             </p>
             <p className="profile-header__bio">
-              {company
-                ? "Nova Systems builds the systems that help industrial teams see, plan and adapt in real time."
-                : "An investor and operator focused on the long arc of technology, infrastructure and global markets."}
+              {isDaksh
+                ? "Building at the intersection of AI, electronics and youth innovation. Projects and collaborations with IIT Bombay and IIT Delhi."
+                : company
+                ? "Company profile available when authorized entity data is published."
+                : "People profile available when authorized entity data is published."}
             </p>
           </div>
         </div>
         <div className="profile-layout">
           <div>
-            <section className="profile-section">
-              <p className="eyebrow">Overview</p>
-              <h2>
-                {company
-                  ? "A company built around useful intelligence."
-                  : "The discipline behind the next cycle."}
-              </h2>
-              <p>
-                Profile pages give the editorial team a structured place to
-                connect biography, leadership, stories, interviews, companies
-                and ranking appearances without duplicating content.
-              </p>
-              <p>
-                This profile is available when authorized entity data is published.
-              </p>
-            </section>
-            <section className="profile-section section-rule-top">
-              <div className="section-heading">
-                <h2>Latest stories</h2>
-                <Link className="text-link" href="/">
-                  View all <ArrowUpRight size={14} />
-                </Link>
-              </div>
-              <div className="profile-stories">
-                {stories.slice(0, 3).map(story => (
-                  <Link href={`/article/${story.slug}`} key={story.id}>
-                    <p className="eyebrow">{story.category}</p>
-                    <h3>{story.title}</h3>
-                    <StoryMeta
-                      author={story.author}
-                      date={story.date}
-                      time={story.time}
-                    />
-                  </Link>
-                ))}
-              </div>
-            </section>
+            {isDaksh ? (
+              <>
+                <section className="profile-section">
+                  <p className="eyebrow">Profile</p>
+                  <h2>From Classrooms to a Global Stage</h2>
+                  <p>
+                    Daksh Sagar Gaikwad is a student entrepreneur and founding engineer at Cytheia, a company working at
+                    the intersection of artificial intelligence, electronics and youth innovation. His work spans AI research
+                    and applied electronics, with collaborative projects alongside teams at IIT Bombay and IIT Delhi.
+                  </p>
+                  <p>
+                    Gaikwad represents a new generation of Indian builders — those who move fluidly between the academic
+                    and the applied, treating the classroom as a launchpad rather than a destination. His focus: solving
+                    real problems through technology and contributing to global impact from an early stage.
+                  </p>
+                </section>
+                <section className="profile-section section-rule-top">
+                  <p className="eyebrow">Cytheia</p>
+                  <h2>Building the Infrastructure of Tomorrow</h2>
+                  <p>
+                    Cytheia operates at the convergence of AI and electronics. As co-founder and founding engineer,
+                    Gaikwad has been central to shaping the company's technical foundation and product direction.
+                    Further details about Cytheia's products, funding and team are subject to authorized disclosure.
+                  </p>
+                </section>
+                <section className="profile-section section-rule-top">
+                  <div className="section-heading">
+                    <h2>Related Stories</h2>
+                    <Link className="text-link" href="/entrepreneurship">
+                      View all <ArrowUpRight size={14} />
+                    </Link>
+                  </div>
+                  <div className="profile-stories">
+                    {stories.slice(0, 3).map(story => (
+                      <Link href={`/article/${story.slug}`} key={story.id}>
+                        <p className="eyebrow">{story.category}</p>
+                        <h3>{story.title}</h3>
+                        <StoryMeta author={story.author} date={story.date} time={story.time} />
+                      </Link>
+                    ))}
+                    {!stories.length && (
+                      <p style={{ color: "#777", fontSize: 13, paddingTop: 14 }}>
+                        Related stories will appear here when editorial content is published.
+                      </p>
+                    )}
+                  </div>
+                </section>
+              </>
+            ) : (
+              <>
+                <section className="profile-section">
+                  <p className="eyebrow">Overview</p>
+                  <h2>
+                    {company
+                      ? "A company built around useful intelligence."
+                      : "Profile awaiting authorized content."}
+                  </h2>
+                  <p>
+                    Profile pages connect biography, leadership, stories, interviews, companies and ranking
+                    appearances without duplicating content.
+                  </p>
+                  <p>
+                    This profile is available when authorized entity data is published via the CMS.
+                  </p>
+                </section>
+                <section className="profile-section section-rule-top">
+                  <div className="section-heading">
+                    <h2>Latest stories</h2>
+                    <Link className="text-link" href="/">
+                      View all <ArrowUpRight size={14} />
+                    </Link>
+                  </div>
+                  <div className="profile-stories">
+                    {stories.slice(0, 3).map(story => (
+                      <Link href={`/article/${story.slug}`} key={story.id}>
+                        <p className="eyebrow">{story.category}</p>
+                        <h3>{story.title}</h3>
+                        <StoryMeta author={story.author} date={story.date} time={story.time} />
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
           </div>
           <aside className="profile-aside">
             <p className="eyebrow">At a glance</p>
             <dl>
-              <dt>{company ? "Industry" : "Focus"}</dt>
-              <dd>
-                {company ? "Industrial technology" : "Technology & finance"}
-              </dd>
-              <dt>{company ? "Location" : "Company"}</dt>
-              <dd>{company ? "Singapore" : "Cinder Capital"}</dd>
-              <dt>{company ? "Founded" : "Role"}</dt>
-              <dd>{company ? "Not published" : "Managing partner"}</dd>
+              {isDaksh ? (
+                <>
+                  <dt>Focus</dt>
+                  <dd>AI · Electronics · Innovation</dd>
+                  <dt>Company</dt>
+                  <dd>Cytheia</dd>
+                  <dt>Role</dt>
+                  <dd>Co-Founder & Founding Engineer</dd>
+                  <dt>Collaborations</dt>
+                  <dd>IIT Bombay · IIT Delhi</dd>
+                  <dt>Category</dt>
+                  <dd>Student Entrepreneur</dd>
+                </>
+              ) : (
+                <>
+                  <dt>{company ? "Industry" : "Focus"}</dt>
+                  <dd>Awaiting authorized data</dd>
+                  <dt>{company ? "Location" : "Company"}</dt>
+                  <dd>Awaiting authorized data</dd>
+                  <dt>{company ? "Founded" : "Role"}</dt>
+                  <dd>Awaiting authorized data</dd>
+                </>
+              )}
             </dl>
             <Link href="/rankings" className="text-link">
               See ranking appearances <ArrowUpRight size={14} />
@@ -489,6 +567,7 @@ export function ProfilePage({
     </ForbesShell>
   );
 }
+
 
 export function UtilityPage({
   title,

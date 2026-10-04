@@ -1,3 +1,12 @@
 User-agent: *
 Allow: /
+
+# Disallow admin and account areas from public crawlers
+Disallow: /admin
+Disallow: /account
+Disallow: /login
+Disallow: /register
+Disallow: /api/
+
+# Sitemap
 Sitemap: https://forbes50.com/sitemap.xml

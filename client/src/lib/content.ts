@@ -22,21 +22,34 @@ export const IMAGES = {
 
 export const categories = [
   "Business",
+  "Entrepreneurship",
+  "Billionaires",
+  "Money",
+  "Innovation",
+  "Technology",
+  "Leadership",
+  "Lifestyle",
+  "Real Estate",
+  "Education",
+  "Healthcare",
+  "AI",
+  "Careers",
+  "Politics",
+  "Reviews",
+  "Lists",
+  "Advisor",
+  "Digital Assets",
+  "Games",
+  "Newsletters",
   "Finance",
   "Markets",
-  "Technology",
-  "Entrepreneurship",
   "Startups",
-  "Leadership",
-  "Innovation",
   "Investing",
   "Companies",
   "People",
   "Culture",
-  "Lists",
-  "Rankings",
-  "Interviews",
   "Opinion",
+  "Interviews",
 ];
 
 export const stories: Story[] = [
@@ -139,13 +152,19 @@ export const trending = [
   { number: "05", title: "The case for a quieter kind of leadership", category: "Leadership", time: "4 min" },
 ];
 
-export const rankingMembers = [
-  { rank: "01", name: "Alex Morgan", company: "Nova Systems", role: "Founder & CEO", category: "Technology", metric: "$X.XB", image: IMAGES.executive },
-  { rank: "02", name: "Mina Okafor", company: "Arcwell Industries", role: "Co-founder", category: "Innovation", metric: "$X.XB", image: IMAGES.leader },
-  { rank: "03", name: "Sofia Laurent", company: "Cinder Capital", role: "Managing Partner", category: "Finance", metric: "$X.XB", image: IMAGES.leader2 },
-  { rank: "04", name: "Elias Reed", company: "Northstar Labs", role: "Chief Executive", category: "Business", metric: "$X.XB", image: IMAGES.executive },
-  { rank: "05", name: "Priya Shah", company: "Morrow Health", role: "Founder & CEO", category: "Leadership", metric: "$X.XB", image: IMAGES.leader },
-];
+// Ranking data requires an authorized editorial source.
+// Do NOT populate with fabricated names, companies, net worths, or metrics.
+// Use the CMS (Admin > Rankings) or the ingestAuthorizedFeed() pipeline to publish real list data.
+export const rankingMembers: {
+  rank: string;
+  name: string;
+  company: string;
+  role: string;
+  category: string;
+  metric: string;
+  image: string;
+}[] = [];
+
 
 export const adminNav = [
   { label: "Overview", icon: "dashboard" },
