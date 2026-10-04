@@ -1,80 +1,470 @@
 [
-  {"title":"Night-sky / Harvest-Moon photography","author":"Jamie Carter","category":"Lifestyle","section":"Trending / Today's Brief"},
-  {"title":"Home-renovation story","author":"Winston Ross","category":"Lifestyle","section":"Trending / Today's Brief"},
-  {"title":"Whether a private jet can outrun a Nor'easter","author":"Paula Conway","category":"Lifestyle","section":"Trending / Today's Brief"},
-  {"title":"The Original Forbes Rich List: Our 1918 Ranking Of America's Wealthiest People","author":"Chase Peterson-Withorn","category":"Billionaires","section":"Popular / Breaking News","dek":"The U.S. was already awash in wealth a century ago and the rich have kept getting richer."},
-  {"title":"WNBA MVP Favorite A'ja Wilson Wants More","author":"Matt Craig","category":"Business","section":"Popular / Breaking News"},
-  {"title":"What The Viral Iced Coffee Job Interview Debate Says About Changing Workplace Norms","author":"Conor Murray","category":"Business","section":"Popular / Breaking News"},
-  {"title":"Bill Gates Says AI Safety Concerns Are 'Not A Hoax,' Contradicting Trump","author":"Zachary Folk","category":"Breaking News","section":"Popular / Breaking News"},
-  {"title":"Ed Sheeran Concerts At Billionaire Robert Kraft's Gillette Stadium Canceled Over Weather Concerns","author":"Conor Murray","category":"Business","section":"Popular / Breaking News"},
-  {"title":"Forbes 250","author":"Alex Knapp","category":"Business","section":"Read The Full Story","publishedDate":"2026-09-24"},
-  {"title":"Forbes 400 ranking","category":"Billionaires","section":"Read The Full Story"},
-  {"title":"Atlassian BrandVoice Q&A on AI ROI","category":"Innovation","section":"Read The Full Story"},
-  {"title":"The New First Responders","author":"Erin Spencer","category":"Leadership","section":"Read The Full Story"},
-  {"title":"Excellence Across Generations","category":"Featured","section":"Read The Full Story"},
-  {"title":"Blood Cancer United BrandVoice piece about teen leadership","category":"Leadership","section":"Read The Full Story"},
-  {"title":"Peter Millar's brand partnerships","category":"Lifestyle","section":"Read The Full Story"},
-  {"title":"2026 50 Over 50 List","category":"Lists","section":"More From Forbes"},
-  {"title":"How To Make The Forbes 400: These Industries Give You The Best Shot","author":"Kirk Ogunrinde","category":"Billionaires","section":"More From Forbes"},
-  {"title":"RxBar, David Bars Founder Is Now A Billionaire","author":"Chloe Sorvino","category":"Billionaires","section":"More From Forbes"},
-  {"title":"Alice Walton On Her Plans For A Major New Arkansas Hospital","author":"Amy Feldman","category":"Healthcare","section":"More From Forbes"},
-  {"title":"Inside The 2026 Forbes 400: America's Richest People","category":"Billionaires","section":"Billionaires","dek":"The 2026 Forbes 400 are worth a record $8 trillion combined, up from $6.6 trillion a year earlier, and it now takes a $4.4 billion fortune to make the list."},
-  {"title":"Congress Earns Less Today Than At Any Point Since The 1950s","author":"Kyle Khan-Mullins","category":"Billionaires","section":"Billionaires"},
-  {"title":"Billionaire Low Tuck Kwong To Sell 30% Of Bayan Resources As Indonesian Coal Miner Faces Regulatory Setback","author":"Ardian Wibisono","category":"Billionaires","section":"Billionaires"},
-  {"title":"The 10 Richest Women In America 2026","author":"Andrea Murphy","category":"Billionaires","section":"Billionaires"},
-  {"title":"College Kids Are Chasing Perfect Grades. Employers Value These 4 Skills More","author":"Lisa Chambers","category":"Money","section":"Money & Markets"},
-  {"title":"The Data Center Boom Is Bringing Investment But Who Really Benefits?","author":"Joe McKendrick","category":"Money","section":"Money & Markets"},
-  {"title":"Udemy Cofounder Pivots To In-Person Learning With New Academy For AI Phenoms","author":"Lisa Chambers","category":"Money","section":"Money & Markets"},
-  {"title":"Warren Revives Stop Wall Street Looting Act To Expand Private Equity Liability","author":"Mayra Rodriguez Valladares","category":"Money","section":"Money & Markets"},
-  {"title":"The 50 Most Influential Books, According To Successful People","author":"Jennifer Ferrise","category":"Forbes Vetted","section":"Forbes Vetted","dek":"Namechecks Spike Lee and Gloria Steinem among contributors."},
-  {"title":"Panels, Wands Or Waste Of Money? How To Shop Red Light Therapy","author":"Bridget Chapman","category":"Forbes Vetted","section":"Forbes Vetted"},
-  {"title":"Hatch Sleep Clock Review: A 3-In-One Tool For Sleep At Your Bedside","author":"McKenzie Dillon","category":"Forbes Vetted","section":"Forbes Vetted"},
-  {"title":"The Best Grain-Free Dog Foods, According To Veterinary Guidance","author":"Monica Petrucci","category":"Forbes Vetted","section":"Forbes Vetted"},
-  {"title":"Our Kids Tested Over 40 Pairs—These Are The Best Kids Shoes Of 2026","author":"Rose Gordon Sala","category":"Forbes Vetted","section":"Forbes Vetted"},
-  {"title":"The New Ivies: 20 Great Employer-Friendly Colleges Embracing AI","author":"Alicia Park","category":"Education","section":"Education"},
-  {"title":"Another Higher Ed Mega Gift: $150 Million For The University Of Richmond","author":"Michael T. Nietzel","category":"Education","section":"Education"},
-  {"title":"Healthcare Is Eating The World","author":"Ryan Craig","category":"Education","section":"Education"},
-  {"title":"University Of Minnesota To Cut $225 Million From Its Budget","author":"Michael T. Nietzel","category":"Education","section":"Education"},
-  {"title":"A $6.9 Million Modern Mexican Masterpiece Comes To Market For The First Time","author":"Kitty Finstad","category":"Lifestyle","section":"Lifestyle","dek":"Architect Manuel Cervantes' design near San Miguel de Allende."},
-  {"title":"Why Nairobi Should Be Your Next Cocktail Destination","author":"Jennifer Kester","category":"Lifestyle","section":"Lifestyle"},
-  {"title":"Michelin's Top Hotels, England's Sparkling Wine Scene And More Travel News","author":"Passport by ForbesLife","category":"Lifestyle","section":"Lifestyle"},
-  {"title":"Secret Las Vegas Activity That's Fun For Everyone, From Kids To Bachelor Parties","author":"Larry Olmsted","category":"Lifestyle","section":"Lifestyle"},
-  {"title":"2026 Best-In-State Next-Gen Wealth Advisors","author":"Sofia Chierchio","category":"Advisor","section":"Forbes Featured"},
-  {"title":"Inside Smooth Technology: A Cash Back Content Series","author":"Chase BrandVoice","category":"Featured","section":"Forbes Featured"},
-  {"title":"C-Suite Unscripted: CIO Edition","category":"Leadership","section":"Forbes Featured"},
-  {"title":"Forbes Iconoclast with Maneet Ahuja","category":"Featured","section":"Forbes Featured"},
-  {"title":"Massachusetts Bar Controversy Shines Light On What It Means To Be Immunocompromised","author":"Omer Awan","category":"Healthcare","section":"Healthcare"},
-  {"title":"Hospitals And Doctors Brace For Uptick In Unpaid Bills From Rising Costs","author":"Bruce Japsen","category":"Healthcare","section":"Healthcare"},
-  {"title":"These Fitness Fans Took Bootleg Peptides. It Landed Them In The Hospital","author":"Iain Martin and Amy Feldman","category":"Healthcare","section":"Healthcare"},
-  {"title":"Obamacare Stocks Hit After JD Vance Claims 750,000 Enrolled Via Fraud","author":"Bruce Japsen","category":"Healthcare","section":"Healthcare"},
-  {"title":"How To Build A Smart Small Business Advertising Strategy","author":"James Critelli","category":"Innovation","section":"Innovation"},
-  {"title":"SpaceX's Starship Rocket Is Heading To Orbit–With A Lot On The Line","author":"Alex Knapp","category":"Innovation","section":"Innovation"},
-  {"title":"5 Weather Stories To Watch From Coast-To-Coast This Weekend","author":"Marshall Shepherd","category":"Innovation","section":"Innovation"},
-  {"title":"Corgi Is Now Worth $5 Billion Thanks To Four Funding Rounds In Five Months","author":"Richard Nieva","category":"Innovation","section":"Innovation"},
-  {"title":"Networks Resume Pool Coverage Of Trump Today—After CNN And MS NOW Blocked From Xi's State Dinner","author":"Sara Dorn","category":"Politics","section":"Politics"},
-  {"title":"CNN And MS NOW Barred From White House State Dinner Despite Judge Lifting Ban","author":"Antonio Pequeño IV","category":"Politics","section":"Politics"},
-  {"title":"Tech Moguls Worth Combined $2.4 Trillion On Trump-Xi Dinner Guest List: See Who's Going","author":"Antonio Pequeño IV","category":"Politics","section":"Politics"},
-  {"title":"Sen. Tommy Tuberville Says 'Deranged' Furry Culture Is Flight Safety Risk","author":"Antonio Pequeño IV","category":"Politics","section":"Politics"},
-  {"title":"Paramount Merger Settlement Won't Be Resolved Until At Least Next Week As Judge Questions Agreement","author":"Alison Durkee","category":"Politics","section":"Politics"},
-  {"title":"The Best Baby Carriers Of 2026, According To Our Babywearing Testers","author":"Margaret Badore","category":"Forbes Vetted","section":"Reviews"},
-  {"title":"The 6 Best Red Light Mats To Add To Your Wellness Routine","author":"McKenzie Dillon & Alexandra Garrett","category":"Forbes Vetted","section":"Reviews"},
-  {"title":"Revolve Promo Codes And Deals: Save 15% On Select Full-Priced Apparel","author":"Bianca Alvarez","category":"Forbes Vetted","section":"Reviews"},
-  {"title":"The Google Pixel 11 Pro Fold Turns Into A Content Studio—Here's How","author":"Rebecca Isaacs","category":"Forbes Vetted","section":"Reviews"},
-  {"title":"FAFSA Tips For Single Moms Preparing A Child For College In This Economy","author":"Christine Michel Carter","category":"Leadership","section":"Leadership"},
-  {"title":"When Income Is Not Enough, 3 Extreme Expense Reduction Strategies","author":"Caroline Ceniza-Levine","category":"Leadership","section":"Leadership"},
-  {"title":"The Leadership Skill That Matters Most When Everything Changes","author":"William Arruda","category":"Leadership","section":"Leadership"},
-  {"title":"3 Highest Paying Remote Jobs That Pay Up To $300,000+ In 2026","author":"Rachel Wells","category":"Leadership","section":"Leadership"},
-  {"title":"How To Build A Faceless YouTube Channel That Pays $10,000 A Month","author":"Jodie Cook","category":"Careers","section":"Careers"},
-  {"title":"How To Prevent AI Job Deskilling And Continue To Grow Professionally","author":"Tracy Brower, PhD","category":"Careers","section":"Careers"},
-  {"title":"AI Can Make Women Sound Less Sophisticated. Here's What To Avoid In Your Prompt","author":"Kim Elsesser","category":"Careers","section":"Careers"},
-  {"title":"3 Ways To Use ChatGPT To Learn High-Income Skills Fast","author":"Rachel Wells","category":"Careers","section":"Careers"},
-  {"title":"Biggest-Ever Cal Athletics Sponsorship Deal Comes Via $190 Billion Company Started By Berkeley Researchers","author":"Richard Nieva","category":"AI","section":"AI"},
-  {"title":"The Startup At The Center Of Multiple Rogue AI Cyberattacks Admits It Made Mistakes","author":"Thomas Brewster","category":"AI","section":"AI"},
-  {"title":"Trump Vows To Launch 'AI Force' To Safeguard U.S. Dominance","author":"Mary Whitfill Roeloffs","category":"AI","section":"AI"},
-  {"title":"Trump Asks Followers To Pick A 'More Elegant' Name For AI","author":"Mary Whitfill Roeloffs","category":"AI","section":"AI"},
-  {"title":"10 Best Travel Insurance Companies: Expert-Rated","category":"Forbes Advisor","section":"Forbes Advisor"},
-  {"title":"The American Express Platinum Review: Worth The Splurge Or Just A Shiny Hunk Of Metal?","category":"Forbes Advisor","section":"Forbes Advisor"},
-  {"title":"American Express Business Platinum Card Review","category":"Forbes Advisor","section":"Forbes Advisor"},
-  {"title":"7 Best Car Insurance Companies","category":"Forbes Advisor","section":"Forbes Advisor"},
-  {"title":"Best Pet Insurance Companies","category":"Forbes Advisor","section":"Forbes Advisor"}
+  {
+    "title": "The Next Generation: From Classrooms to a Global Stage",
+    "author": "Forbes50 Special Profile",
+    "category": "Innovation",
+    "section": "Featured",
+    "dek": "How a young Indian builder is turning ideas in AI, electronics and innovation into real-world impact.",
+    "heroImageUrl": "/daksh-sagar-gaikwad-cover.jpg",
+    "publishedDate": "2026-10-04T16:39:07.578Z"
+  },
+  {
+    "title": "Night-sky / Harvest-Moon photography",
+    "author": "Jamie Carter",
+    "category": "Lifestyle",
+    "section": "Trending / Today's Brief"
+  },
+  {
+    "title": "Home-renovation story",
+    "author": "Winston Ross",
+    "category": "Lifestyle",
+    "section": "Trending / Today's Brief"
+  },
+  {
+    "title": "Whether a private jet can outrun a Nor'easter",
+    "author": "Paula Conway",
+    "category": "Lifestyle",
+    "section": "Trending / Today's Brief"
+  },
+  {
+    "title": "The Original Forbes Rich List: Our 1918 Ranking Of America's Wealthiest People",
+    "author": "Chase Peterson-Withorn",
+    "category": "Billionaires",
+    "section": "Popular / Breaking News",
+    "dek": "The U.S. was already awash in wealth a century ago and the rich have kept getting richer."
+  },
+  {
+    "title": "WNBA MVP Favorite A'ja Wilson Wants More",
+    "author": "Matt Craig",
+    "category": "Business",
+    "section": "Popular / Breaking News"
+  },
+  {
+    "title": "What The Viral Iced Coffee Job Interview Debate Says About Changing Workplace Norms",
+    "author": "Conor Murray",
+    "category": "Business",
+    "section": "Popular / Breaking News"
+  },
+  {
+    "title": "Bill Gates Says AI Safety Concerns Are 'Not A Hoax,' Contradicting Trump",
+    "author": "Zachary Folk",
+    "category": "Breaking News",
+    "section": "Popular / Breaking News"
+  },
+  {
+    "title": "Ed Sheeran Concerts At Billionaire Robert Kraft's Gillette Stadium Canceled Over Weather Concerns",
+    "author": "Conor Murray",
+    "category": "Business",
+    "section": "Popular / Breaking News"
+  },
+  {
+    "title": "Forbes 250",
+    "author": "Alex Knapp",
+    "category": "Business",
+    "section": "Read The Full Story",
+    "publishedDate": "2026-09-24"
+  },
+  {
+    "title": "Forbes 400 ranking",
+    "category": "Billionaires",
+    "section": "Read The Full Story"
+  },
+  {
+    "title": "Atlassian BrandVoice Q&A on AI ROI",
+    "category": "Innovation",
+    "section": "Read The Full Story"
+  },
+  {
+    "title": "The New First Responders",
+    "author": "Erin Spencer",
+    "category": "Leadership",
+    "section": "Read The Full Story"
+  },
+  {
+    "title": "Excellence Across Generations",
+    "category": "Featured",
+    "section": "Read The Full Story"
+  },
+  {
+    "title": "Blood Cancer United BrandVoice piece about teen leadership",
+    "category": "Leadership",
+    "section": "Read The Full Story"
+  },
+  {
+    "title": "Peter Millar's brand partnerships",
+    "category": "Lifestyle",
+    "section": "Read The Full Story"
+  },
+  {
+    "title": "2026 50 Over 50 List",
+    "category": "Lists",
+    "section": "More From Forbes"
+  },
+  {
+    "title": "How To Make The Forbes 400: These Industries Give You The Best Shot",
+    "author": "Kirk Ogunrinde",
+    "category": "Billionaires",
+    "section": "More From Forbes"
+  },
+  {
+    "title": "RxBar, David Bars Founder Is Now A Billionaire",
+    "author": "Chloe Sorvino",
+    "category": "Billionaires",
+    "section": "More From Forbes"
+  },
+  {
+    "title": "Alice Walton On Her Plans For A Major New Arkansas Hospital",
+    "author": "Amy Feldman",
+    "category": "Healthcare",
+    "section": "More From Forbes"
+  },
+  {
+    "title": "Inside The 2026 Forbes 400: America's Richest People",
+    "category": "Billionaires",
+    "section": "Billionaires",
+    "dek": "The 2026 Forbes 400 are worth a record $8 trillion combined, up from $6.6 trillion a year earlier, and it now takes a $4.4 billion fortune to make the list."
+  },
+  {
+    "title": "Congress Earns Less Today Than At Any Point Since The 1950s",
+    "author": "Kyle Khan-Mullins",
+    "category": "Billionaires",
+    "section": "Billionaires"
+  },
+  {
+    "title": "Billionaire Low Tuck Kwong To Sell 30% Of Bayan Resources As Indonesian Coal Miner Faces Regulatory Setback",
+    "author": "Ardian Wibisono",
+    "category": "Billionaires",
+    "section": "Billionaires"
+  },
+  {
+    "title": "The 10 Richest Women In America 2026",
+    "author": "Andrea Murphy",
+    "category": "Billionaires",
+    "section": "Billionaires"
+  },
+  {
+    "title": "College Kids Are Chasing Perfect Grades. Employers Value These 4 Skills More",
+    "author": "Lisa Chambers",
+    "category": "Money",
+    "section": "Money & Markets"
+  },
+  {
+    "title": "The Data Center Boom Is Bringing Investment But Who Really Benefits?",
+    "author": "Joe McKendrick",
+    "category": "Money",
+    "section": "Money & Markets"
+  },
+  {
+    "title": "Udemy Cofounder Pivots To In-Person Learning With New Academy For AI Phenoms",
+    "author": "Lisa Chambers",
+    "category": "Money",
+    "section": "Money & Markets"
+  },
+  {
+    "title": "Warren Revives Stop Wall Street Looting Act To Expand Private Equity Liability",
+    "author": "Mayra Rodriguez Valladares",
+    "category": "Money",
+    "section": "Money & Markets"
+  },
+  {
+    "title": "The 50 Most Influential Books, According To Successful People",
+    "author": "Jennifer Ferrise",
+    "category": "Forbes Vetted",
+    "section": "Forbes Vetted",
+    "dek": "Namechecks Spike Lee and Gloria Steinem among contributors."
+  },
+  {
+    "title": "Panels, Wands Or Waste Of Money? How To Shop Red Light Therapy",
+    "author": "Bridget Chapman",
+    "category": "Forbes Vetted",
+    "section": "Forbes Vetted"
+  },
+  {
+    "title": "Hatch Sleep Clock Review: A 3-In-One Tool For Sleep At Your Bedside",
+    "author": "McKenzie Dillon",
+    "category": "Forbes Vetted",
+    "section": "Forbes Vetted"
+  },
+  {
+    "title": "The Best Grain-Free Dog Foods, According To Veterinary Guidance",
+    "author": "Monica Petrucci",
+    "category": "Forbes Vetted",
+    "section": "Forbes Vetted"
+  },
+  {
+    "title": "Our Kids Tested Over 40 Pairs—These Are The Best Kids Shoes Of 2026",
+    "author": "Rose Gordon Sala",
+    "category": "Forbes Vetted",
+    "section": "Forbes Vetted"
+  },
+  {
+    "title": "The New Ivies: 20 Great Employer-Friendly Colleges Embracing AI",
+    "author": "Alicia Park",
+    "category": "Education",
+    "section": "Education"
+  },
+  {
+    "title": "Another Higher Ed Mega Gift: $150 Million For The University Of Richmond",
+    "author": "Michael T. Nietzel",
+    "category": "Education",
+    "section": "Education"
+  },
+  {
+    "title": "Healthcare Is Eating The World",
+    "author": "Ryan Craig",
+    "category": "Education",
+    "section": "Education"
+  },
+  {
+    "title": "University Of Minnesota To Cut $225 Million From Its Budget",
+    "author": "Michael T. Nietzel",
+    "category": "Education",
+    "section": "Education"
+  },
+  {
+    "title": "A $6.9 Million Modern Mexican Masterpiece Comes To Market For The First Time",
+    "author": "Kitty Finstad",
+    "category": "Lifestyle",
+    "section": "Lifestyle",
+    "dek": "Architect Manuel Cervantes' design near San Miguel de Allende."
+  },
+  {
+    "title": "Why Nairobi Should Be Your Next Cocktail Destination",
+    "author": "Jennifer Kester",
+    "category": "Lifestyle",
+    "section": "Lifestyle"
+  },
+  {
+    "title": "Michelin's Top Hotels, England's Sparkling Wine Scene And More Travel News",
+    "author": "Passport by ForbesLife",
+    "category": "Lifestyle",
+    "section": "Lifestyle"
+  },
+  {
+    "title": "Secret Las Vegas Activity That's Fun For Everyone, From Kids To Bachelor Parties",
+    "author": "Larry Olmsted",
+    "category": "Lifestyle",
+    "section": "Lifestyle"
+  },
+  {
+    "title": "2026 Best-In-State Next-Gen Wealth Advisors",
+    "author": "Sofia Chierchio",
+    "category": "Advisor",
+    "section": "Forbes Featured"
+  },
+  {
+    "title": "Inside Smooth Technology: A Cash Back Content Series",
+    "author": "Chase BrandVoice",
+    "category": "Featured",
+    "section": "Forbes Featured"
+  },
+  {
+    "title": "C-Suite Unscripted: CIO Edition",
+    "category": "Leadership",
+    "section": "Forbes Featured"
+  },
+  {
+    "title": "Forbes Iconoclast with Maneet Ahuja",
+    "category": "Featured",
+    "section": "Forbes Featured"
+  },
+  {
+    "title": "Massachusetts Bar Controversy Shines Light On What It Means To Be Immunocompromised",
+    "author": "Omer Awan",
+    "category": "Healthcare",
+    "section": "Healthcare"
+  },
+  {
+    "title": "Hospitals And Doctors Brace For Uptick In Unpaid Bills From Rising Costs",
+    "author": "Bruce Japsen",
+    "category": "Healthcare",
+    "section": "Healthcare"
+  },
+  {
+    "title": "These Fitness Fans Took Bootleg Peptides. It Landed Them In The Hospital",
+    "author": "Iain Martin and Amy Feldman",
+    "category": "Healthcare",
+    "section": "Healthcare"
+  },
+  {
+    "title": "Obamacare Stocks Hit After JD Vance Claims 750,000 Enrolled Via Fraud",
+    "author": "Bruce Japsen",
+    "category": "Healthcare",
+    "section": "Healthcare"
+  },
+  {
+    "title": "How To Build A Smart Small Business Advertising Strategy",
+    "author": "James Critelli",
+    "category": "Innovation",
+    "section": "Innovation"
+  },
+  {
+    "title": "SpaceX's Starship Rocket Is Heading To Orbit–With A Lot On The Line",
+    "author": "Alex Knapp",
+    "category": "Innovation",
+    "section": "Innovation"
+  },
+  {
+    "title": "5 Weather Stories To Watch From Coast-To-Coast This Weekend",
+    "author": "Marshall Shepherd",
+    "category": "Innovation",
+    "section": "Innovation"
+  },
+  {
+    "title": "Corgi Is Now Worth $5 Billion Thanks To Four Funding Rounds In Five Months",
+    "author": "Richard Nieva",
+    "category": "Innovation",
+    "section": "Innovation"
+  },
+  {
+    "title": "Networks Resume Pool Coverage Of Trump Today—After CNN And MS NOW Blocked From Xi's State Dinner",
+    "author": "Sara Dorn",
+    "category": "Politics",
+    "section": "Politics"
+  },
+  {
+    "title": "CNN And MS NOW Barred From White House State Dinner Despite Judge Lifting Ban",
+    "author": "Antonio Pequeño IV",
+    "category": "Politics",
+    "section": "Politics"
+  },
+  {
+    "title": "Tech Moguls Worth Combined $2.4 Trillion On Trump-Xi Dinner Guest List: See Who's Going",
+    "author": "Antonio Pequeño IV",
+    "category": "Politics",
+    "section": "Politics"
+  },
+  {
+    "title": "Sen. Tommy Tuberville Says 'Deranged' Furry Culture Is Flight Safety Risk",
+    "author": "Antonio Pequeño IV",
+    "category": "Politics",
+    "section": "Politics"
+  },
+  {
+    "title": "Paramount Merger Settlement Won't Be Resolved Until At Least Next Week As Judge Questions Agreement",
+    "author": "Alison Durkee",
+    "category": "Politics",
+    "section": "Politics"
+  },
+  {
+    "title": "The Best Baby Carriers Of 2026, According To Our Babywearing Testers",
+    "author": "Margaret Badore",
+    "category": "Forbes Vetted",
+    "section": "Reviews"
+  },
+  {
+    "title": "The 6 Best Red Light Mats To Add To Your Wellness Routine",
+    "author": "McKenzie Dillon & Alexandra Garrett",
+    "category": "Forbes Vetted",
+    "section": "Reviews"
+  },
+  {
+    "title": "Revolve Promo Codes And Deals: Save 15% On Select Full-Priced Apparel",
+    "author": "Bianca Alvarez",
+    "category": "Forbes Vetted",
+    "section": "Reviews"
+  },
+  {
+    "title": "The Google Pixel 11 Pro Fold Turns Into A Content Studio—Here's How",
+    "author": "Rebecca Isaacs",
+    "category": "Forbes Vetted",
+    "section": "Reviews"
+  },
+  {
+    "title": "FAFSA Tips For Single Moms Preparing A Child For College In This Economy",
+    "author": "Christine Michel Carter",
+    "category": "Leadership",
+    "section": "Leadership"
+  },
+  {
+    "title": "When Income Is Not Enough, 3 Extreme Expense Reduction Strategies",
+    "author": "Caroline Ceniza-Levine",
+    "category": "Leadership",
+    "section": "Leadership"
+  },
+  {
+    "title": "The Leadership Skill That Matters Most When Everything Changes",
+    "author": "William Arruda",
+    "category": "Leadership",
+    "section": "Leadership"
+  },
+  {
+    "title": "3 Highest Paying Remote Jobs That Pay Up To $300,000+ In 2026",
+    "author": "Rachel Wells",
+    "category": "Leadership",
+    "section": "Leadership"
+  },
+  {
+    "title": "How To Build A Faceless YouTube Channel That Pays $10,000 A Month",
+    "author": "Jodie Cook",
+    "category": "Careers",
+    "section": "Careers"
+  },
+  {
+    "title": "How To Prevent AI Job Deskilling And Continue To Grow Professionally",
+    "author": "Tracy Brower, PhD",
+    "category": "Careers",
+    "section": "Careers"
+  },
+  {
+    "title": "AI Can Make Women Sound Less Sophisticated. Here's What To Avoid In Your Prompt",
+    "author": "Kim Elsesser",
+    "category": "Careers",
+    "section": "Careers"
+  },
+  {
+    "title": "3 Ways To Use ChatGPT To Learn High-Income Skills Fast",
+    "author": "Rachel Wells",
+    "category": "Careers",
+    "section": "Careers"
+  },
+  {
+    "title": "Biggest-Ever Cal Athletics Sponsorship Deal Comes Via $190 Billion Company Started By Berkeley Researchers",
+    "author": "Richard Nieva",
+    "category": "AI",
+    "section": "AI"
+  },
+  {
+    "title": "The Startup At The Center Of Multiple Rogue AI Cyberattacks Admits It Made Mistakes",
+    "author": "Thomas Brewster",
+    "category": "AI",
+    "section": "AI"
+  },
+  {
+    "title": "Trump Vows To Launch 'AI Force' To Safeguard U.S. Dominance",
+    "author": "Mary Whitfill Roeloffs",
+    "category": "AI",
+    "section": "AI"
+  },
+  {
+    "title": "Trump Asks Followers To Pick A 'More Elegant' Name For AI",
+    "author": "Mary Whitfill Roeloffs",
+    "category": "AI",
+    "section": "AI"
+  },
+  {
+    "title": "10 Best Travel Insurance Companies: Expert-Rated",
+    "category": "Forbes Advisor",
+    "section": "Forbes Advisor"
+  },
+  {
+    "title": "The American Express Platinum Review: Worth The Splurge Or Just A Shiny Hunk Of Metal?",
+    "category": "Forbes Advisor",
+    "section": "Forbes Advisor"
+  },
+  {
+    "title": "American Express Business Platinum Card Review",
+    "category": "Forbes Advisor",
+    "section": "Forbes Advisor"
+  },
+  {
+    "title": "7 Best Car Insurance Companies",
+    "category": "Forbes Advisor",
+    "section": "Forbes Advisor"
+  },
+  {
+    "title": "Best Pet Insurance Companies",
+    "category": "Forbes Advisor",
+    "section": "Forbes Advisor"
+  }
 ]

@@ -231,37 +231,27 @@ export default function Home() {
           </div>
         </section>
 
-        {Object.entries(groupedStories).map(([categoryName, categoryStories]) => {
-          if (categoryStories.length < 1) return null;
-          const [catFeatured, ...catSupport] = categoryStories;
+              {(() => {
+        const renderedCats = new Set<string>();
+        return ['Money', 'Markets', 'Business', 'Innovation', 'Leadership', 'Lifestyle'].map(catName => {
+          const catKey = Object.keys(groupedStories).find(k => k.toLowerCase().includes(catName.toLowerCase()));
+          if (!catKey || renderedCats.has(catKey)) return null;
+          renderedCats.add(catKey);
+          const stories = groupedStories[catKey];
+          if (stories.length === 0) return null;
+          const [catFeatured, ...catSupport] = stories;
           return (
             <EditorialSection
-              key={categoryName}
-              title={categoryName}
-              eyebrow={`${categoryName} stories`}
-              intro={`The latest reporting and analysis in ${categoryName}.`}
+              key={catName}
+              title={catKey}
+              eyebrow={`${catKey} stories`}
+              intro={`The latest reporting and analysis in ${catKey}.`}
               featured={catFeatured}
               support={catSupport.slice(0, 3)}
             />
           );
-        })}
-
-        <section className="finance-band section-rule-top">
-          <div className="finance-band__intro">
-            <p className="eyebrow">Finance &amp; markets</p>
-            <h2>A clear view of the forces moving capital.</h2>
-            <p>Market data will appear here when the authorized provider is configured.</p>
-            <Link href="/finance" className="button button--dark">
-              Explore finance <ArrowUpRight size={15} />
-            </Link>
-          </div>
-          {/* Market snapshot requires a real data provider. Configure MARKET_DATA_API_KEY. */}
-          <Image
-            src={IMAGES.markets}
-            alt="Global financial district"
-            className="finance-band__image"
-          />
-        </section>
+        });
+      })()}
 
         <section className="ranking-preview section-rule-top">
           <div className="section-heading">

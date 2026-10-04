@@ -5,7 +5,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import AdminPage from "./pages/Admin";
-import { ArticlePage, CategoryPage, ProfilePage, RankingPage, UtilityPage } from "./pages/EditorialPages";
+import { ArticlePage, CategoryPage, ProfilePage, RankingPage, UtilityPage, SearchPage } from "./pages/EditorialPages";
 import { AuthPage, AccountPage } from "./pages/AuthPages";
 import CheckoutPage from "./pages/CheckoutPage";
 
@@ -25,6 +25,7 @@ function Router() {
     {/* Named person profiles â€” add specific slugs before the catch-all */}
     <Route path="/people/daksh-sagar-gaikwad" component={() => <ProfilePage type="person" slug="daksh-sagar-gaikwad" />} />
     <Route path="/rankings" component={RankingPage} />
+    <Route path="/search" component={SearchPage} />
     <Route path="/people/:slug" component={() => <ProfilePage type="person" />} />
     <Route path="/companies/:slug" component={() => <ProfilePage type="company" />} />
     <Route path="/account" component={AccountPage} />
