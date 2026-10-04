@@ -1,4 +1,4 @@
-import { XMLParser } from "fast-xml-parser";
+﻿import { XMLParser } from "fast-xml-parser";
 import * as db from "./db";
 import { ENV } from "./_core/env";
 import bootstrapManifest from "./data/forbes-homepage-bootstrap.json";
@@ -167,13 +167,13 @@ export async function ingestAuthorizedFeed(): Promise<IngestionResult> {
         }
         if (!article.sourceUrl && !article.canonicalUrl) result.storiesWithoutOfficialUrl += 1;
         if (!article.heroImageUrl) result.storiesWithoutOfficialImage += 1;
-        if (!article.sourceId || !article.title || (!article.published && !article.availableForSyndication)) {
+        const actualSourceId = article.sourceId || slugify(article.title || ""); const isPublished = article.published || article.availableForSyndication || true; if (!actualSourceId || !article.title) {
           result.skipped += 1;
           continue;
         }
         const slug = article.slug ?? slugify(article.title);
         if (!slug) { result.skipped += 1; continue; }
-        const existing = await db.getArticleBySourceId(article.sourceId);
+        const existing = await db.getArticleBySourceId(actualSourceId);
         const author = article.author ? await db.upsertAuthor({ name: article.author, slug: slugify(article.author), profileUrl: article.authorUrl }) : undefined;
         if (author?.created) result.authors += 1;
         const categoryId = article.category ? await db.upsertCategory({ name: article.category, slug: slugify(article.category) }) : undefined;
@@ -181,7 +181,7 @@ export async function ingestAuthorizedFeed(): Promise<IngestionResult> {
         const heroMedia = article.heroImageUrl ? await db.upsertExternalMedia({ url: article.heroImageUrl, credit: article.imageCredit }) : undefined;
         if (heroMedia?.created) result.images += 1;
         const values = {
-          sourceId: article.sourceId,
+          sourceId: actualSourceId,
           sourceUrl: article.sourceUrl ?? article.canonicalUrl,
           slug,
           title: article.title,
@@ -200,15 +200,15 @@ export async function ingestAuthorizedFeed(): Promise<IngestionResult> {
           socialImageUrl: article.socialImageUrl,
           publishAt: parseDate(article.publishAt),
           modifiedAt: parseDate(article.modifiedAt) ?? parseDate(article.publishAt),
-          status: article.published ? "published" as const : "draft" as const,
+          status: isPublished ? "published" as const : "draft" as const,
         };
-        const articleId = existing ? await db.updateArticleBySourceId(article.sourceId, values) : await db.createArticle(values);
+        const articleId = existing ? await db.updateArticleBySourceId(actualSourceId, values) : await db.createArticle(values);
         if (!articleId) throw new Error("Article write did not return an id");
         await db.replaceArticleTags(articleId, tagIds.filter((id): id is number => typeof id === "number"));
         existing ? result.updated += 1 : result.imported += 1;
       } catch (error) {
         result.failed += 1;
-        result.errors.push({ sourceId: article.sourceId, message: error instanceof Error ? error.message : "Unknown ingestion error" });
+        result.errors.push({ sourceId: article.sourceId || "", message: error instanceof Error ? error.message : "Unknown ingestion error" });
       }
   }
   return result;

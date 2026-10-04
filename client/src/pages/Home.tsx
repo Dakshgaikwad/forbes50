@@ -1,4 +1,4 @@
-import {
+﻿import {
   ArrowUpRight,
   Bookmark,
   ChevronRight,
@@ -54,7 +54,7 @@ function StoryMeta({
   return (
     <div className={`story-meta ${dark ? "story-meta--dark" : ""}`}>
       <span>{story.author}</span>
-      <span>Â·</span>
+      <span>Ã‚Â·</span>
       <span>{story.time}</span>
     </div>
   );
@@ -75,16 +75,38 @@ export default function Home() {
   }));
   const trending = stories.slice(0, 5).map((story, index) => ({ number: String(index + 1).padStart(2, "0"), title: story.title, category: story.category, time: story.time }));
   if (latestQuery.isLoading) return <ForbesShell><div className="container-wide homepage"><section className="homepage-intro"><div><p className="eyebrow">The global business briefing</p><h1>Business moves<br /><em>the world forward.</em></h1></div></section></div></ForbesShell>;
-  if (!stories.length) return <ForbesShell><div className="container-wide homepage"><section className="homepage-intro"><div><p className="eyebrow">The global business briefing</p><h1>Business moves<br /><em>the world forward.</em></h1></div><p className="homepage-intro__dek">No published articles are currently available.</p></section></div></ForbesShell>;
-  const [lead, ...supporting] = stories;
-  const latestFeature = stories[4] ?? lead;
-  const technologyFeature = stories.find(s => s.category.toLowerCase() === 'technology') ?? lead;
+  // Strictly separate stories to prevent duplication across modules
+  const usedStoryIds = new Set<string>();
+
+  const getUnusedStory = (filterFn?: (s: Story) => boolean) => {
+    const story = stories.find(s => !usedStoryIds.has(s.id) && (!filterFn || filterFn(s)));
+    if (story) usedStoryIds.add(story.id);
+    return story;
+  };
+
+  const lead = getUnusedStory() || stories[0];
+  const supporting = [
+    getUnusedStory(),
+    getUnusedStory(),
+    getUnusedStory(),
+  ].filter(Boolean) as Story[];
+
+  const latestFeature = getUnusedStory();
+  const latestSupport = [
+    getUnusedStory(),
+    getUnusedStory(),
+    getUnusedStory(),
+  ].filter(Boolean) as Story[];
 
   const groupedStories = stories.reduce((acc, story) => {
+    if (usedStoryIds.has(story.id)) return acc;
     if (!acc[story.category]) acc[story.category] = [];
     acc[story.category].push(story);
     return acc;
   }, {} as Record<string, Story[]>);
+
+  if (!lead) return <ForbesShell><div className="container-wide homepage"><section className="homepage-intro"><div><p className="eyebrow">The global business briefing</p><h1>Business moves<br /><em>the world forward.</em></h1></div><p className="homepage-intro__dek">No published articles are currently available.</p></section></div></ForbesShell>;
+
 
   return (
     <ForbesShell>
@@ -158,7 +180,7 @@ export default function Home() {
                 <div>
                   <h3>{item.title}</h3>
                   <span>
-                    {item.category} Â· {item.time} read
+                    {item.category} Ã‚Â· {item.time} read
                   </span>
                 </div>
                 <ChevronRight size={17} />
@@ -178,22 +200,19 @@ export default function Home() {
             </Link>
           </div>
           <div className="latest-grid">
-            <div className="latest-feature">
-              <Link href={`/article/${latestFeature.slug}`}>
+            {latestFeature && (<div className="latest-feature">
+              <Link href={`/article/${latestFeature?.slug}`}>
                 <Image
-                  src={latestFeature.image}
+                  src={latestFeature?.image}
                   alt="Executive portrait for a business profile"
                 />
                 <div className="latest-feature__copy">
-                  <p className="eyebrow">{latestFeature.category}</p>
-                  <h3>{latestFeature.title}</h3>
-                  <p>{latestFeature.summary}</p>
+                  <p className="eyebrow">{latestFeature?.category}</p>
+                  <h3>{latestFeature?.title}</h3>
+                  <p>{latestFeature?.summary}</p>
                   <StoryMeta story={latestFeature} />
-                </div>
-              </Link>
-            </div>
-            <div className="latest-list">
-              {stories.slice(5, 8).map(story => (
+                </div></Link></div>)}<div className="latest-list">
+              {latestSupport.map(story => (
                 <Link
                   href={`/article/${story.slug}`}
                   key={story.id}

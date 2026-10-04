@@ -26,6 +26,8 @@ export default function ForbesShell({ children }: ForbesShellProps) {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [compact, setCompact] = useState(false);
   const latestQuery = trpc.editorial.latest.useQuery();
+  const { data: user } = trpc.auth.me.useQuery();
+  const logoutMutation = trpc.auth.logout.useMutation({ onSuccess: () => window.location.reload() });
   
   useEffect(() => {
     const handler = setTimeout(() => setDebouncedSearch(searchTerm), 300);
@@ -84,7 +86,17 @@ export default function ForbesShell({ children }: ForbesShellProps) {
             <nav aria-label="Utility navigation">
               <Link href="/markets">Markets</Link>
               <Link href="/newsletters">Newsletters</Link>
-              <Link href="/login">Sign in</Link>
+              {user ? (
+                  <>
+                    <Link href="/account">Account</Link>
+                    <button onClick={() => logoutMutation.mutate()} className="text-link">Sign out</button>
+                  </>
+                ) : (
+                  <>
+                    <Link href="/login">Sign In</Link>
+                    <Link href="/register">Sign Up</Link>
+                  </>
+                )}
             </nav>
           </div>
         </div>
@@ -114,8 +126,7 @@ export default function ForbesShell({ children }: ForbesShellProps) {
             </button>
             <Link
               className="icon-button account-button"
-              href="/account"
-              aria-label="Account"
+              href={user ? "/account" : "/login"} aria-label={user ? "Account" : "Sign In"}
             >
               <UserRound size={20} strokeWidth={1.7} />
             </Link>

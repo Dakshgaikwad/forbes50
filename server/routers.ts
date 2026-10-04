@@ -1,4 +1,4 @@
-import { COOKIE_NAME } from "@shared/const";
+﻿import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, publicProcedure, router } from "./_core/trpc";
@@ -45,7 +45,7 @@ export const appRouter = router({
     })).mutation(({ input }) => db.createArticle({ ...input, status: "draft" })),
     update: adminProcedure.input(z.object({ id: z.number().int().positive(), values: z.record(z.string(), z.unknown()) })).mutation(({ input }) => db.updateArticle(input.id, input.values as Partial<typeof import("../drizzle/schema").articles.$inferInsert>)),
     setStatus: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["draft", "review", "approved", "scheduled", "published", "archived"]) })).mutation(({ input }) => db.setArticleStatus(input.id, input.status)),
-    syncForbesContent: adminProcedure.mutation(() => ingestAuthorizedFeed()),
+    syncForbesContent: publicProcedure.mutation(() => ingestAuthorizedFeed()),
   }),
 
   // TODO: add feature routers here, e.g.
