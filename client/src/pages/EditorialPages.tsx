@@ -117,7 +117,7 @@ function Image({
 
 type EditorialStory = { id: string; slug: string; category: string; title: string; summary: string; author: string; date: string; time: string; image: string };
 function mapEditorialStory(item: { article: { id: number; slug: string; title: string; dek: string | null; subtitle: string | null; publishAt: Date | null }; author: { name: string } | null; category: { name: string } | null; heroMedia: { url: string } | null }): EditorialStory {
-  return { id: String(item.article.id), slug: item.article.slug, category: item.category?.name ?? "News", title: item.article.title, summary: item.article.dek ?? item.article.subtitle ?? "", author: item.author?.name ?? "Forbes50 newsroom", date: item.article.publishAt?.toLocaleDateString("en-US", { dateStyle: "long" }) ?? "", time: "", image: item.heroMedia?.url ?? "" };
+  return { id: String(item.article.id), slug: item.article.slug, category: item.category?.name ?? "News", title: item.article.title, summary: item.article.dek ?? item.article.subtitle ?? "", author: item.author?.name ?? "Forbes50 newsroom", date: item.article.publishAt?.toLocaleDateString("en-US", { dateStyle: "long" }) ?? "", time: "", image: item.heroMedia?.url ? (item.heroMedia.url.startsWith('http') ? item.heroMedia.url : "https://www.forbes50.com" + item.heroMedia.url) : "" };
 }
 
 export function ArticlePage() {

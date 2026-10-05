@@ -94,7 +94,7 @@ Sitemap: ${siteUrl}/sitemap.xml
     urls += articles.map(item => {
       let xml = `<url><loc>${siteUrl}/article/${item.article.slug}</loc>`;
       if (item.heroMedia?.url) {
-        xml += `<image:image><image:loc>${item.heroMedia.url.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</image:loc></image:image>`;
+        xml += `<image:image><image:loc>${(item.heroMedia.url.startsWith('http') ? item.heroMedia.url : siteUrl + item.heroMedia.url).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</image:loc></image:image>`;
       }
       xml += `</url>`;
       return xml;
