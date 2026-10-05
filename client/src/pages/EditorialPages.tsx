@@ -184,7 +184,16 @@ export function ArticlePage() {
         "@id": articleUrl
       },
       "headline": story.title,
-      "image": story.image ? [story.image.startsWith('http') ? story.image : siteUrl + story.image] : undefined,
+      "image": story.image ? [
+          {
+            "@type": "ImageObject",
+            "url": story.image.startsWith('http') ? story.image : siteUrl + story.image,
+            "contentUrl": story.image.startsWith('http') ? story.image : siteUrl + story.image,
+            "name": article.article.imageCredit || story.title,
+            "caption": article.article.imageCaption || article.heroMedia?.altText || story.title,
+            "representativeOfPage": true
+          }
+        ] : undefined,
       "datePublished": article.article.publishAt?.toISOString(),
       "dateModified": article.article.modifiedAt?.toISOString() || article.article.publishAt?.toISOString(),
       "author": {
