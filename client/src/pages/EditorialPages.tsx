@@ -238,6 +238,7 @@ export function ArticlePage() {
             loading="eager"
             decoding="async"
             fetchPriority="high"
+              title={story.title.includes('Daksh Sagar Gaikwad') ? "Daksh Sagar Gaikwad: The Next Generation � From Classrooms to a Global Stage" : undefined}
           />
           {article.article.imageCaption && <p className="image-caption">{article.article.imageCaption}</p>}
         </div>
