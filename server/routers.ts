@@ -26,41 +26,10 @@ export const appRouter = router({
 
   editorial: router({
 
-    updateDakshSchemaDb: publicProcedure.query(async () => {
-      const dbObj = await db.getDb();
-      if (!dbObj) return { error: "No DB" };
-      
-      const targetSlug = 'the-next-generation-daksh-sagar-gaikwad-from-classrooms-to-a-global-stage';
-      const [article] = await dbObj.select().from(articles).where(eq(articles.slug, targetSlug));
-      
-      if (!article || !article.heroMediaId) return { error: "Article or media not found" };
-      
-      await dbObj.update(articles).set({
-        imageCaption: 'Daksh Sagar Gaikwad: The Next Generation � From Classrooms to a Global Stage',
-        imageCredit: 'Daksh Sagar Gaikwad � The Next Generation'
-      }).where(eq(articles.id, article.id));
-      
-      return { success: true };
-    }),
+    
 
 
-    updateDakshAlt: publicProcedure.query(async () => {
-      const dbObj = await db.getDb();
-      if (!dbObj) return { error: "No DB" };
-      
-      const targetSlug = 'the-next-generation-daksh-sagar-gaikwad-from-classrooms-to-a-global-stage';
-      const [article] = await dbObj.select().from(articles).where(eq(articles.slug, targetSlug));
-      
-      if (!article || !article.heroMediaId) return { error: "Article or media not found" };
-      
-      await dbObj.update(media).set({
-        altText: 'Daksh Sagar Gaikwad � Forbes50 October 2026 special profile cover'
-      }).where(eq(media.id, article.heroMediaId));
-      
-      // I also need a way to pass 'title' to the Image component.
-      // Since media table does not have 'title', I will just hardcode it conditionally in the frontend or use imageCaption/imageCredit.
-      return { success: true };
-    }),
+    
 
 
     
