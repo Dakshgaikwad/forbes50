@@ -37,6 +37,7 @@ function SEO({ title, description, url, image, imageWidth, imageHeight, imageAlt
     setMeta('og:title', title, 'property');
     setMeta('og:description', description, 'property');
     setMeta('og:url', url, 'property');
+      setMeta('og:type', 'article', 'property');
     setMeta('og:image', image, 'property');
     setMeta('og:image:secure_url', image, 'property');
     if (imageWidth) setMeta('og:image:width', String(imageWidth), 'property');
@@ -183,22 +184,14 @@ export function ArticlePage() {
         "@id": articleUrl
       },
       "headline": story.title,
-      "image": story.image ? {
-        "@type": "ImageObject",
-        "url": story.image.startsWith('http') ? story.image : siteUrl + story.image,
-        "contentUrl": story.image.startsWith('http') ? story.image : siteUrl + story.image,
-        "license": "https://www.forbes50.com/content-license",
-          "acquireLicensePage": "https://www.forbes50.com/content-license",
-          "caption": article.article.imageCaption || article.heroMedia?.altText || story.title,
-          "name": article.article.imageCredit || story.title,
-          "representativeOfPage": true
-      } : undefined,
+      "image": story.image ? [story.image.startsWith('http') ? story.image : siteUrl + story.image] : undefined,
       "datePublished": article.article.publishAt?.toISOString(),
       "dateModified": article.article.modifiedAt?.toISOString() || article.article.publishAt?.toISOString(),
       "author": {
-        "@type": "Person",
-        "name": story.author
-      },
+          "@type": "Person",
+          "name": story.author,
+          ...(story.author === "Daksh Sagar Gaikwad" ? { url: "https://www.forbes50.com/people/daksh-sagar-gaikwad" } : {})
+        },
       "publisher": {
         "@type": "Organization",
         "name": "FORBES50",
