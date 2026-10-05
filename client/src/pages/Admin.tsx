@@ -233,76 +233,14 @@ function Overview({ stories }: { stories: AdminStory[] }) {
           </div>
           <div className="demo-disclaimer">Analytics provider is not configured.</div>
         </section>
-        <section className="admin-panel">
-          <div className="admin-panel__head">
-            <div>
-              <p className="eyebrow">Workflow</p>
-              <h2>Editorial queue</h2>
-            </div>
-            <MoreHorizontal size={18} />
-          </div>
-          <div className="workflow-list">
-            <div>
-              <span className="workflow-dot workflow-dot--amber" />
-              <div>
-                <strong>In review</strong>
-                <small>12 articles</small>
-              </div>
-              <b>12</b>
-            </div>
-            <div>
-              <span className="workflow-dot workflow-dot--blue" />
-              <div>
-                <strong>Scheduled</strong>
-                <small>5 articles</small>
-              </div>
-              <b>05</b>
-            </div>
-            <div>
-              <span className="workflow-dot workflow-dot--green" />
-              <div>
-                <strong>Published</strong>
-                <small>24 this month</small>
-              </div>
-              <b>24</b>
-            </div>
-            <div>
-              <span className="workflow-dot workflow-dot--gray" />
-              <div>
-                <strong>Drafts</strong>
-                <small>8 articles</small>
-              </div>
-              <b>08</b>
-            </div>
-          </div>
-          <Link href="/admin/articles" className="text-link">
-            Open workflow <ArrowUpRight size={14} />
-          </Link>
-        </section>
-      </div>
-      <div className="admin-grid admin-grid--three">
-        <section className="admin-panel">
-          <p className="eyebrow">Top story</p>
-          <div className="admin-top-story">
-            <img src={stories[0]?.image ?? ""} alt="" />
-            <h3>{stories[0]?.title ?? "No published stories"}</h3>
-            <span>{stories[0]?.author ?? ""} · {stories[0]?.time ?? ""}</span>
-          </div>
-        </section>
+        
         <section className="admin-panel">
           <p className="eyebrow">Media library</p>
           <div className="media-summary">
-            <strong>1,482</strong>
-            <span>assets managed</span>
-            <div className="media-bar">
-              <i />
-              <i />
-              <i />
-              <i />
-            </div>
-            <small>JPG · PNG · WEBP · AVIF</small>
+            <p>Authorized media is securely synced with the core storage service.</p>
           </div>
         </section>
+
         <section className="admin-panel">
           <p className="eyebrow">Homepage</p>
           <div className="homepage-summary">

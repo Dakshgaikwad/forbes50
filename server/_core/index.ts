@@ -1,3 +1,4 @@
+import { people, companies, authors } from "../../drizzle/schema";
 import "dotenv/config";
 import express from "express";
 import { createServer } from "http";
@@ -41,7 +42,7 @@ async function startServer() {
     try {
       const siteUrl = ENV.siteUrl || "https://www.forbes50.com";
       const dbObj = await db.getDb();
-      if (!dbObj) {
+          if (!dbObj) {
         return res.status(500).send("Database not configured");
       }
       
@@ -86,10 +87,26 @@ Sitemap: ${siteUrl}/sitemap.xml
   app.get("/sitemap.xml", async (_req, res) => {
     const siteUrl = ENV.siteUrl || "https://www.forbes50.com";
     const articles = await db.listPublishedArticles(1000);
-    const categories = ["business", "entrepreneurship", "billionaires", "money", "innovation", "technology", "leadership", "lifestyle", "real-estate", "education", "healthcare", "ai", "careers", "politics", "reviews", "lists", "advisor", "digital-assets", "games", "newsletters", "finance", "markets", "startups", "investing", "companies", "culture", "opinion", "interviews"];
-    const basePaths = ["", "rankings", "people/daksh-sagar-gaikwad", ...categories];
+    const dbObj = await db.getDb();
     
-    let urls = basePaths.map(path => `<url><loc>${siteUrl}/${path}</loc></url>`).join("");
+    // Additional dynamic entities for the publication
+    let extraUrls = "";
+    if (dbObj) {
+      const peopleRecords = await dbObj.select().from(people);
+      const companiesRecords = await dbObj.select().from(companies);
+      const authorsRecords = await dbObj.select().from(authors);
+      extraUrls += peopleRecords.map(p => `<url><loc>${siteUrl}/people/${p.slug}</loc></url>`).join("");
+      extraUrls += companiesRecords.map(c => `<url><loc>${siteUrl}/companies/${c.slug}</loc></url>`).join("");
+      extraUrls += authorsRecords.map(a => `<url><loc>${siteUrl}/authors/${a.slug}</loc></url>`).join("");
+    }
+
+    const categories = ["business", "entrepreneurship", "billionaires", "money", "innovation", "technology", "leadership", "lifestyle", "real-estate", "education", "healthcare", "ai", "careers", "politics", "reviews", "lists", "advisor", "digital-assets", "games", "newsletters", "finance", "markets", "startups", "investing", "companies", "culture", "opinion", "interviews"];
+    const staticPages = ["", "about", "editorial-standards", "contact", "careers", "newsletters", "newsroom", "corrections", "content-license", "accessibility", "privacy", "terms", "rankings", "search"];
+    
+    let urls = "";
+    urls += staticPages.map(page => `<url><loc>${siteUrl}${page ? '/' + page : ''}</loc></url>`).join("");
+    urls += categories.map(cat => `<url><loc>${siteUrl}/${cat}</loc></url>`).join("");
+    urls += extraUrls;
     
     urls += articles.map(item => {
       let xml = `<url><loc>${siteUrl}/article/${item.article.slug}</loc>`;
