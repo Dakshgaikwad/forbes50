@@ -249,7 +249,7 @@ export default function Home() {
 
               {(() => {
         const renderedCats = new Set<string>();
-        return ['Money', 'Markets', 'Business', 'Innovation', 'Leadership', 'Lifestyle'].map(catName => {
+        return ['Billionaires', 'Money', 'Markets', 'Innovation', 'Leadership', 'Business', 'Small Business', 'Lifestyle', 'Real Estate', 'Technology', 'AI', 'Politics', 'Education', 'Healthcare', 'Careers', 'Reviews', 'Lists', 'Advisor'].map(catName => {
           const catKey = Object.keys(groupedStories).find(k => k.toLowerCase().includes(catName.toLowerCase()));
           if (!catKey || renderedCats.has(catKey)) return null;
           renderedCats.add(catKey);

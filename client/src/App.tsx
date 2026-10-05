@@ -6,7 +6,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import AdminPage from "./pages/Admin";
 import { ArticlePage, CategoryPage, ProfilePage, RankingPage, UtilityPage, SearchPage, LicensePage } from "./pages/EditorialPages";
-import { AboutPage, PrivacyPage, TermsPage, ContactPage, CareersPage, AccessibilityPage, NewsroomPage, CorrectionsPage, ContentLicensePage } from "./pages/StaticPages";
+import { AboutPage, PrivacyPage, TermsPage, ContactPage, CareersPage, AccessibilityPage, NewsroomPage, CorrectionsPage, ContentLicensePage, EditorialStandardsPage, NewslettersPage } from "./pages/StaticPages";
 import { AuthPage, AccountPage } from "./pages/AuthPages";
 import CheckoutPage from "./pages/CheckoutPage";
 
@@ -44,6 +44,14 @@ function Router() {
     <Route path="/careers" component={CareersPage} />
     <Route path="/accessibility" component={AccessibilityPage} />
     <Route path="/newsroom" component={NewsroomPage} />
+
+    <Route path="/editorial-standards" component={EditorialStandardsPage} />
+    <Route path="/newsletters" component={NewslettersPage} />
+    <Route path="/authors/:slug" component={() => <ProfilePage type="author" />} />
+    <Route path="/authors" component={() => <UtilityPage eyebrow="Authors" title="Directory" description="Directory available soon." />} />
+    <Route path="/people" component={() => <UtilityPage eyebrow="People" title="Directory" description="Directory available soon." />} />
+    <Route path="/companies" component={() => <UtilityPage eyebrow="Companies" title="Directory" description="Directory available soon." />} />
+
     <Route path="/corrections" component={CorrectionsPage} />
     <Route path="/content-license" component={ContentLicensePage} />
     <Route path="/editorial-cms" component={AdminPage} />

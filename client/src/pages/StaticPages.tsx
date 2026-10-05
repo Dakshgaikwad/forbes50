@@ -34,10 +34,10 @@ function SEO({ title, description, url }: { title: string, description: string, 
 
 export function StaticPage({ title, children }: { title: string, children: React.ReactNode }) {
   const url = typeof window !== 'undefined' ? window.location.href : '';
-  const metaDesc = `FORBES50 — ${title}`;
+  const metaDesc = `FORBES50 ï¿½ ${title}`;
   return (
     <ForbesShell>
-      <SEO title={`FORBES50 — ${title}`} description={metaDesc} url={url} />
+      <SEO title={`FORBES50 ï¿½ ${title}`} description={metaDesc} url={url} />
       <main className="container-narrow" style={{ paddingTop: '80px', paddingBottom: '120px' }}>
         <h1 style={{ fontSize: '3rem', fontFamily: 'var(--font-serif)', marginBottom: '40px', lineHeight: 1.1 }}>{title}</h1>
         <div className="article-body" style={{ maxWidth: '680px', fontSize: '1.125rem', lineHeight: 1.6, color: 'var(--text-secondary)' }}>
@@ -143,5 +143,32 @@ export const ContentLicensePage = () => (
     <p>All original editorial content, articles, and proprietary media published on FORBES50 are protected by copyright. Unauthorized reproduction, distribution, or commercial use without explicit permission is prohibited.</p>
     <h2>Requesting Permissions</h2>
     <p>If you wish to syndicate, republish, or license our reporting, please contact us for authorization. We evaluate licensing requests on a case-by-case basis.</p>
+  </StaticPage>
+);
+
+
+export const EditorialStandardsPage = () => (
+  <StaticPage title="Editorial Standards">
+    <p>FORBES50 maintains strict editorial guidelines to ensure accuracy, fairness, and independence.</p>
+    <h2>Accuracy and Verification</h2>
+    <p>Our journalists are required to verify all claims and assertions of fact. We do not publish unverified rumors.</p>
+    <h2>Corrections Policy</h2>
+    <p>When an error occurs, we correct it promptly and note the change at the bottom of the article.</p>
+    <h2>Independence</h2>
+    <p>Our newsroom operates independently from our commercial and advertising departments.</p>
+  </StaticPage>
+);
+
+export const NewslettersPage = () => (
+  <StaticPage title="Newsletters">
+    <p>Get the latest Forbes50 reporting delivered directly to your inbox.</p>
+    <h2>The Forbes50 Brief</h2>
+    <p>Our flagship newsletter covering business, markets, and technology twice a week.</p>
+    <div style={{ marginTop: '24px', padding: '24px', border: '1px solid var(--border)', background: 'var(--bg-subtle)' }}>
+      <h3>Subscribe to The Brief</h3>
+      <p style={{ marginBottom: '16px' }}>Sign up is currently being migrated to our new subscription platform.</p>
+      <input type="email" placeholder="Email address" disabled style={{ padding: '12px', width: '100%', maxWidth: '300px', marginRight: '8px' }} />
+      <button disabled className="button button--dark">Subscribe</button>
+    </div>
   </StaticPage>
 );

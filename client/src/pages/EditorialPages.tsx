@@ -507,17 +507,31 @@ export function ProfilePage({
   type = "person",
   slug,
 }: {
-  type?: "person" | "company";
+  type?: "person" | "company" | "author";
   slug?: string;
 }) {
   const [, params] = useRoute<{ slug: string }>("/:type/:slug");
   const resolvedSlug = slug ?? params?.slug;
   const company = type === "company";
+  const author = type === "author";
   const latestQuery = trpc.editorial.latest.useQuery();
   const stories = (latestQuery.data ?? []).map(mapEditorialStory);
 
   // Daksh Sagar Gaikwad — facts drawn only from the uploaded poster/authorized source material
+  
+  const personQuery = trpc.people.bySlug.useQuery({ slug: resolvedSlug ?? "" }, { enabled: type === "person" && !!resolvedSlug });
+  const companyQuery = trpc.companies.bySlug.useQuery({ slug: resolvedSlug ?? "" }, { enabled: company && !!resolvedSlug });
+  const authorQuery = trpc.authors.bySlug.useQuery({ slug: resolvedSlug ?? "" }, { enabled: author && !!resolvedSlug });
+  
+  const entityData = type === "person" ? personQuery.data : type === "company" ? companyQuery.data : authorQuery.data;
+  
+  // Daksh Sagar Gaikwad �  facts drawn only from the uploaded poster/authorized source material
   const isDaksh = resolvedSlug === "daksh-sagar-gaikwad";
+  
+  const entityName = (entityData && 'name' in entityData ? entityData.name : null) || (isDaksh ? "Daksh Sagar Gaikwad" : company ? "Company Profile" : author ? "Author Profile" : "People Profile");
+  const entityRole = (entityData && 'title' in entityData ? entityData.title : null) || (entityData && 'industry' in entityData ? entityData.industry : null) || (isDaksh ? "Co-Founder & Founding Engineer, Cytheia" : company ? "Industry � Location" : "Role � Organization");
+  const entityBio = (entityData && 'bio' in entityData ? entityData.bio : null) || (entityData && 'description' in entityData ? entityData.description : null) || (isDaksh ? "Building at the intersection of AI, electronics and youth innovation. Projects and collaborations with IIT Bombay and IIT Delhi." : company ? "Company profile available when authorized entity data is published." : "People profile available when authorized entity data is published.");
+
 
   return (
     <ForbesShell>
@@ -537,7 +551,7 @@ export function ProfilePage({
             <p className="eyebrow">
               {isDaksh ? "Entrepreneurship · Special Profile" : company ? "Company profile" : "People profile"}
             </p>
-            <h1>{isDaksh ? "Daksh Sagar Gaikwad" : company ? "Company Profile" : "People Profile"}</h1>
+            <h1>{entityName}</h1>
             <p className="profile-header__role">
               {isDaksh
                 ? "Co-Founder & Founding Engineer, Cytheia"
@@ -546,11 +560,7 @@ export function ProfilePage({
                 : "Role · Organization"}
             </p>
             <p className="profile-header__bio">
-              {isDaksh
-                ? "Building at the intersection of AI, electronics and youth innovation. Projects and collaborations with IIT Bombay and IIT Delhi."
-                : company
-                ? "Company profile available when authorized entity data is published."
-                : "People profile available when authorized entity data is published."}
+              {entityBio}
             </p>
           </div>
         </div>
