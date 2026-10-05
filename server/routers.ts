@@ -24,6 +24,20 @@ export const appRouter = router({
     }),
   }),
 
+  
+  people: router({
+    bySlug: publicProcedure.input(z.object({ slug: z.string() })).query(({ input }) => db.getPersonBySlug(input.slug)),
+  }),
+  companies: router({
+    bySlug: publicProcedure.input(z.object({ slug: z.string() })).query(({ input }) => db.getCompanyBySlug(input.slug)),
+  }),
+  authors: router({
+    bySlug: publicProcedure.input(z.object({ slug: z.string() })).query(({ input }) => db.getAuthorBySlug(input.slug)),
+  }),
+  homepage: router({
+    modules: publicProcedure.query(() => db.listHomepageModules()),
+  }),
+
   editorial: router({
 
     

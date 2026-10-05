@@ -1,7 +1,7 @@
 ﻿import { and, desc, eq, like, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { InsertUser, articles, articleTags, authors, categories, media, newsletters, tags, users, subscriptions, auditLogs } from "../drizzle/schema";
+import { InsertUser, articles, articleTags, authors, categories, media, newsletters, tags, users, subscriptions, auditLogs, people, companies, homepageModules } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -121,6 +121,34 @@ export async function getPublishedArticleBySlug(slug: string) {
   return result[0];
 }
 
+
+export async function getPersonBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(people).where(eq(people.slug, slug)).limit(1);
+  return result[0];
+}
+
+export async function getCompanyBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(companies).where(eq(companies.slug, slug)).limit(1);
+  return result[0];
+}
+
+export async function getAuthorBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(authors).where(eq(authors.slug, slug)).limit(1);
+  return result[0];
+}
+
+export async function listHomepageModules() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(homepageModules).where(eq(homepageModules.active, 1)).orderBy(homepageModules.sortOrder);
+}
+
 export async function getArticleBySourceId(sourceId: string) {
   const db = await getDb();
   if (!db) return undefined;
@@ -196,7 +224,7 @@ export async function listPublishedSiteEntities() {
   const db = await getDb();
   if (!db) return { articles: [], authors: [], categories: [] };
   const [publishedArticles, publishedAuthors, publishedCategories] = await Promise.all([
-    db.select({ slug: articles.slug, modifiedAt: articles.modifiedAt }).from(articles).where(eq(articles.status, "published")),
+    db.select({ slug: articles.slug, modifiedAt: articles.modifiedAt, heroMediaId: articles.heroMediaId }).from(articles).where(eq(articles.status, "published")),
     db.select({ slug: authors.slug }).from(authors).innerJoin(articles, eq(authors.id, articles.authorId)).where(eq(articles.status, "published")),
     db.select({ slug: categories.slug }).from(categories).innerJoin(articles, eq(categories.id, articles.categoryId)).where(eq(articles.status, "published")),
   ]);
