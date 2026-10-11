@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
@@ -320,7 +320,6 @@ export default function ForbesShell({ children }: ForbesShellProps) {
               <Link href="/terms">Terms</Link>
               <Link href="/accessibility">Accessibility</Link>
               <Link href="/content-license">Content License</Link>
-              <a href="/rss.xml">RSS feed</a>
             </div>
           </div>
           <div className="footer-newsletter">

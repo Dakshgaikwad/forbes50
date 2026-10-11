@@ -94,39 +94,10 @@ async function startServer() {
   // Register hardened storage proxy
   registerStorageProxy(app);
   
-  app.get("/rss.xml", async (_req, res) => {
-    try {
-      const siteUrl = ENV.siteUrl || "https://www.forbes50.com";
-      const dbObj = await db.getDb();
-      if (!dbObj) {
-        return res.status(500).send("Database not configured");
-      }
-      
-      const published = await db.listPublishedArticles();
-
-      let xml = `<?xml version="1.0" encoding="UTF-8" ?>\n<rss version="2.0">\n<channel>\n`;
-      xml += `<title>FORBES50</title>\n`;
-      xml += `<link>${siteUrl}</link>\n`;
-      xml += `<description>Independent reporting and sharp analysis for the people building what comes next.</description>\n`;
-      
-      for (const item of published) {
-        xml += `<item>\n`;
-        xml += `<title>${item.article.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</title>\n`;
-        xml += `<link>${siteUrl}/article/${item.article.slug}</link>\n`;
-        if (item.article.dek) xml += `<description>${item.article.dek.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</description>\n`;
-        if (item.author) xml += `<author>${item.author.name}</author>\n`;
-        if (item.category) xml += `<category>${item.category.name}</category>\n`;
-        if (item.article.publishAt) xml += `<pubDate>${item.article.publishAt.toUTCString()}</pubDate>\n`;
-        xml += `</item>\n`;
-      }
-      
-      xml += `</channel>\n</rss>`;
-      
-      res.type("application/rss+xml").send(xml);
-    } catch (e) {
-      console.error("Error generating RSS:", e instanceof Error ? e.message : "Unknown error");
-      res.status(500).send("Error generating RSS");
-    }
+  // Public RSS and XML feeds are permanently disabled; return 404 with no-store to prevent CDN caching
+  app.all(["/rss.xml", "/rss", "/feed", "/feed.xml", "/atom.xml"], (_req, res) => {
+    res.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    res.status(404).type("text/plain").send("Not Found");
   });
 
   app.get("/robots.txt", (_req, res) => {

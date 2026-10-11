@@ -75,6 +75,18 @@ export const appRouter = router({
     setStatus: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["draft", "review", "approved", "scheduled", "published", "archived"]) })).mutation(({ input }) => db.setArticleStatus(input.id, input.status)),
     
     syncForbesContent: adminProcedure.mutation(() => ingestAuthorizedFeed()),
+    getEditorialFeed: adminProcedure.query(async () => {
+      const published = await db.listPublishedArticles(50);
+      return published.map(item => ({
+        id: item.article.id,
+        title: item.article.title,
+        slug: item.article.slug,
+        dek: item.article.dek,
+        author: item.author?.name,
+        category: item.category?.name,
+        publishAt: item.article.publishAt,
+      }));
+    }),
   }),
 
   newsletter: router({
