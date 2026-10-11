@@ -15,7 +15,8 @@ import * as db from "../db";
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 function rateLimit(maxRequests = 60, windowMs = 60000) {
   return (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.socket.remoteAddress || "unknown";
+    // With 'trust proxy' set, req.ip safely resolves the immediate reverse proxy's forwarded client IP
+    const ip = req.ip || req.socket.remoteAddress || "unknown";
     const now = Date.now();
     const entry = rateLimitMap.get(ip);
 
@@ -67,6 +68,9 @@ async function startServer() {
   const app = express();
   const server = createServer(app);
 
+  // Enable trust proxy for safe client IP resolution behind reverse proxies (Render / Cloudflare)
+  app.set("trust proxy", 1);
+
   // Disable x-powered-by header to avoid information disclosure
   app.disable("x-powered-by");
 
@@ -77,7 +81,8 @@ async function startServer() {
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
     if (process.env.NODE_ENV === "production" || ENV.isProduction) {
-      res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+      // HSTS enabled for 1 year with includeSubDomains; preload omitted until verified across all subdomains
+      res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
     }
     next();
   });
