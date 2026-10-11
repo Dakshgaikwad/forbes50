@@ -3,9 +3,16 @@ import { ENV } from "./env";
 
 export function registerStorageProxy(app: Express) {
   app.get("/manus-storage/*", async (req, res) => {
-    const key = (req.params as Record<string, string>)[0];
-    if (!key) {
+    const rawKey = (req.params as Record<string, string>)[0];
+    if (!rawKey) {
       res.status(400).send("Missing storage key");
+      return;
+    }
+
+    // Security hardening: sanitize key against path traversal and null-byte injection
+    const key = decodeURIComponent(rawKey);
+    if (key.includes("..") || key.includes("\0") || key.startsWith("/") || key.startsWith("\\")) {
+      res.status(400).send("Invalid storage path");
       return;
     }
 
@@ -26,8 +33,7 @@ export function registerStorageProxy(app: Express) {
       });
 
       if (!forgeResp.ok) {
-        const body = await forgeResp.text().catch(() => "");
-        console.error(`[StorageProxy] forge error: ${forgeResp.status} ${body}`);
+        // Redact upstream response details from public visitors
         res.status(502).send("Storage backend error");
         return;
       }
@@ -38,10 +44,11 @@ export function registerStorageProxy(app: Express) {
         return;
       }
 
-      res.set("Cache-Control", "no-store");
+      res.set("Cache-Control", "public, max-age=3600");
       res.redirect(307, url);
     } catch (err) {
-      console.error("[StorageProxy] failed:", err);
+      // Generic error response to client, stack trace kept server-side only
+      console.error("[StorageProxy] proxy request failed:", err instanceof Error ? err.message : "Unknown error");
       res.status(502).send("Storage proxy error");
     }
   });

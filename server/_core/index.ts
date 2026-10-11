@@ -11,6 +11,39 @@ import { serveStatic, setupVite } from "./vite";
 import { ENV } from "./env";
 import * as db from "../db";
 
+// In-memory rate limiting map for basic abuse prevention on sensitive endpoints
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+function rateLimit(maxRequests = 60, windowMs = 60000) {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.socket.remoteAddress || "unknown";
+    const now = Date.now();
+    const entry = rateLimitMap.get(ip);
+
+    if (!entry || now > entry.resetAt) {
+      rateLimitMap.set(ip, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+
+    if (entry.count >= maxRequests) {
+      res.status(429).json({ error: "Too many requests. Please try again later." });
+      return;
+    }
+
+    entry.count++;
+    next();
+  };
+}
+
+// Periodic cleanup of rateLimitMap to prevent unbounded memory growth
+setInterval(() => {
+  const now = Date.now();
+  rateLimitMap.forEach((value, key) => {
+    if (now > value.resetAt) {
+      rateLimitMap.delete(key);
+    }
+  });
+}, 300000);
+
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
     const server = net.createServer();
@@ -33,16 +66,34 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 async function startServer() {
   const app = express();
   const server = createServer(app);
-  // Configure body parser with larger size limit for file uploads
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
+
+  // Disable x-powered-by header to avoid information disclosure
+  app.disable("x-powered-by");
+
+  // Production-grade security headers middleware
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+    if (process.env.NODE_ENV === "production" || ENV.isProduction) {
+      res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload");
+    }
+    next();
+  });
+
+  // Configure body parser with bounded limits (10mb JSON / 10mb urlencoded)
+  app.use(express.json({ limit: "10mb" }));
+  app.use(express.urlencoded({ limit: "10mb", extended: true }));
+
+  // Register hardened storage proxy
   registerStorageProxy(app);
   
   app.get("/rss.xml", async (_req, res) => {
     try {
       const siteUrl = ENV.siteUrl || "https://www.forbes50.com";
       const dbObj = await db.getDb();
-          if (!dbObj) {
+      if (!dbObj) {
         return res.status(500).send("Database not configured");
       }
       
@@ -68,7 +119,7 @@ async function startServer() {
       
       res.type("application/rss+xml").send(xml);
     } catch (e) {
-      console.error("Error generating RSS", e);
+      console.error("Error generating RSS:", e instanceof Error ? e.message : "Unknown error");
       res.status(500).send("Error generating RSS");
     }
   });
@@ -77,13 +128,21 @@ async function startServer() {
     const siteUrl = ENV.siteUrl || "https://www.forbes50.com";
     res.type("text/plain").send(`User-agent: *
 Allow: /
+
+# Private application and administrative routes
 Disallow: /admin
+Disallow: /editorial-cms
 Disallow: /account
 Disallow: /login
+Disallow: /signup
+Disallow: /register
+Disallow: /forgot-password
 Disallow: /api/
+
 Sitemap: ${siteUrl}/sitemap.xml
 `);
   });
+
   app.get("/sitemap.xml", async (_req, res) => {
     const siteUrl = ENV.siteUrl || "https://www.forbes50.com";
     const articles = await db.listPublishedArticles(1000);
@@ -124,14 +183,17 @@ Sitemap: ${siteUrl}/sitemap.xml
     
     res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${urls}</urlset>`);
   });
-  // tRPC API
+
+  // tRPC API with rate limiting and secure context
   app.use(
     "/api/trpc",
+    rateLimit(120, 60000),
     createExpressMiddleware({
       router: appRouter,
       createContext,
     })
   );
+
   // development mode uses Vite, production mode uses static files
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);
