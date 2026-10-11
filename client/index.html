@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
 
-    
     <!-- Favicon -->
     <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
     <link rel="apple-touch-icon" href="/favicon.jpg" />
@@ -22,6 +21,7 @@
     <meta property="og:title" content="FORBES50 — International Business &amp; Media Publication" />
     <meta property="og:description" content="Independent reporting on the companies, people and ideas shaping the global economy." />
     <meta property="og:url" content="https://www.forbes50.com/" />
+    <meta property="og:image" content="https://www.forbes50.com/favicon.jpg" />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -29,17 +29,28 @@
     <meta name="twitter:title" content="FORBES50 — International Business &amp; Media Publication" />
     <meta name="twitter:description" content="Independent reporting on the companies, people and ideas shaping the global economy." />
 
-    <!-- Structured Data: Organization -->
+    <!-- Structured Data: NewsMediaOrganization -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Organization",
+      "@type": "NewsMediaOrganization",
       "name": "FORBES50",
       "alternateName": ["Forbes50"],
       "url": "https://www.forbes50.com/",
-      "description": "Independent reporting on the companies, people and ideas shaping the global economy.",
-      "sameAs": [],
-      "logo": "https://www.forbes50.com/favicon.jpg"
+      "description": "Independent reporting on the companies, people and ideas shaping the global economy. Business, innovation, leadership, technology and the people building what comes next.",
+      "foundingDate": "2026",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.forbes50.com/favicon.jpg",
+        "contentUrl": "https://www.forbes50.com/favicon.jpg"
+      },
+      "publishingPrinciples": "https://www.forbes50.com/editorial-standards",
+      "ethicsPolicy": "https://www.forbes50.com/ethics",
+      "correctionsPolicy": "https://www.forbes50.com/corrections",
+      "diversityPolicy": "https://www.forbes50.com/editorial-standards",
+      "verificationFactCheckingPolicy": "https://www.forbes50.com/fact-checking",
+      "masthead": "https://www.forbes50.com/about",
+      "sameAs": []
     }
     </script>
 
@@ -50,6 +61,7 @@
       "@type": "WebSite",
       "name": "FORBES50",
       "url": "https://www.forbes50.com",
+      "description": "International business and media publication.",
       "potentialAction": {
         "@type": "SearchAction",
         "target": {

@@ -1,4 +1,4 @@
-﻿import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -6,7 +6,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import AdminPage from "./pages/Admin";
 import { ArticlePage, CategoryPage, ProfilePage, RankingPage, UtilityPage, SearchPage, LicensePage } from "./pages/EditorialPages";
-import { AboutPage, PrivacyPage, TermsPage, ContactPage, CareersPage, AccessibilityPage, NewsroomPage, CorrectionsPage, ContentLicensePage, EditorialStandardsPage, NewslettersPage } from "./pages/StaticPages";
+import { AboutPage, PrivacyPage, TermsPage, ContactPage, CareersPage, AccessibilityPage, NewsroomPage, CorrectionsPage, ContentLicensePage, EditorialStandardsPage, NewslettersPage, CorporatePage, FactCheckingPage, EthicsPage, AdvertisingPage, ContributorsPage } from "./pages/StaticPages";
 import { AuthPage, AccountPage } from "./pages/AuthPages";
 import CheckoutPage from "./pages/CheckoutPage";
 
@@ -54,6 +54,11 @@ function Router() {
 
     <Route path="/corrections" component={CorrectionsPage} />
     <Route path="/content-license" component={ContentLicensePage} />
+    <Route path="/corporate" component={CorporatePage} />
+    <Route path="/fact-checking" component={FactCheckingPage} />
+    <Route path="/ethics" component={EthicsPage} />
+    <Route path="/advertising" component={AdvertisingPage} />
+    <Route path="/contributors" component={ContributorsPage} />
     <Route path="/editorial-cms" component={AdminPage} />
     {categories.map((category) => <Route key={category} path={`/${category}`} component={CategoryPage} />)}
     <Route path="/404" component={() => <UtilityPage eyebrow="404" title="This story doesn't exist." description="The page you are looking for may have moved, or it may not have been published yet." />} />

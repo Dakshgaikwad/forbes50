@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Link, useLocation, useRoute } from "wouter";
 import { useEffect } from 'react';
-function SEO({ title, description, url, image, imageWidth, imageHeight, imageAlt, jsonLd }: { title: string, description: string, url: string, image?: string, imageWidth?: number, imageHeight?: number, imageAlt?: string, jsonLd?: any }) {
+function SEO({ title, description, url, image, imageWidth, imageHeight, imageAlt, jsonLd, extraJsonLd }: { title: string, description: string, url: string, image?: string, imageWidth?: number, imageHeight?: number, imageAlt?: string, jsonLd?: any, extraJsonLd?: any }) {
   useEffect(() => {
     document.title = title;
     
@@ -66,7 +66,18 @@ function SEO({ title, description, url, image, imageWidth, imageHeight, imageAlt
       }
       script.textContent = JSON.stringify(jsonLd);
     }
-  }, [title, description, url, image, jsonLd]);
+
+    if (extraJsonLd) {
+      let script2 = document.getElementById('seo-jsonld-extra') as HTMLScriptElement | null;
+      if (!script2) {
+        script2 = document.createElement('script') as HTMLScriptElement;
+        script2.id = 'seo-jsonld-extra';
+        script2.type = 'application/ld+json';
+        document.head.appendChild(script2);
+      }
+      script2.textContent = JSON.stringify(extraJsonLd);
+    }
+  }, [title, description, url, image, jsonLd, extraJsonLd]);
   return null;
 }
 
@@ -199,16 +210,54 @@ export function ArticlePage() {
       "author": {
           "@type": "Person",
           "name": story.author,
-          ...(story.author === "Daksh Sagar Gaikwad" ? { url: "https://www.forbes50.com/people/daksh-sagar-gaikwad" } : {})
+          ...(story.author === "Daksh Sagar Gaikwad" ? {
+            "url": "https://www.forbes50.com/people/daksh-sagar-gaikwad",
+            "sameAs": ["https://www.forbes50.com/people/daksh-sagar-gaikwad"]
+          } : {}),
+          ...(article.author?.slug ? {
+            "url": `https://www.forbes50.com/authors/${article.author.slug}`
+          } : {})
         },
       "publisher": {
-        "@type": "Organization",
+        "@type": "NewsMediaOrganization",
         "name": "FORBES50",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "https://www.forbes50.com/favicon.jpg"
+        "url": "https://www.forbes50.com",
+        "publishingPrinciples": "https://www.forbes50.com/editorial-standards",
+        "ethicsPolicy": "https://www.forbes50.com/ethics",
+        "correctionsPolicy": "https://www.forbes50.com/corrections",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://www.forbes50.com/favicon.jpg",
+          "contentUrl": "https://www.forbes50.com/favicon.jpg"
         }
-      }
+      },
+      ...(article.category?.name ? { "articleSection": article.category.name } : {}),
+      "isAccessibleForFree": true,
+      "inLanguage": "en"
+    }}
+    extraJsonLd={{
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.forbes50.com"
+        },
+        ...(article.category ? [{
+          "@type": "ListItem",
+          "position": 2,
+          "name": article.category.name,
+          "item": `https://www.forbes50.com/${(article.category.slug ?? article.category.name ?? "").toLowerCase().replace(/ /g, "-")}`
+        }] : []),
+        {
+          "@type": "ListItem",
+          "position": article.category ? 3 : 2,
+          "name": story.title,
+          "item": articleUrl
+        }
+      ]
     }}
   />;
 

@@ -101,7 +101,12 @@ Sitemap: ${siteUrl}/sitemap.xml
     }
 
     const categories = ["business", "entrepreneurship", "billionaires", "money", "innovation", "technology", "leadership", "lifestyle", "real-estate", "education", "healthcare", "ai", "careers", "politics", "reviews", "lists", "advisor", "digital-assets", "games", "newsletters", "finance", "markets", "startups", "investing", "companies", "culture", "opinion", "interviews"];
-    const staticPages = ["", "about", "editorial-standards", "contact", "careers", "newsletters", "newsroom", "corrections", "content-license", "accessibility", "privacy", "terms", "rankings", "search"];
+    const staticPages = [
+      "", "about", "corporate", "editorial-standards", "fact-checking", "ethics",
+      "advertising", "contributors", "contact", "careers", "newsletters",
+      "newsroom", "corrections", "content-license", "accessibility",
+      "privacy", "terms", "rankings", "search", "people/daksh-sagar-gaikwad"
+    ];
     
     let urls = "";
     urls += staticPages.map(page => `<url><loc>${siteUrl}${page ? '/' + page : ''}</loc></url>`).join("");
