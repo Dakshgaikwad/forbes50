@@ -349,6 +349,18 @@ export function ArticlePage() {
               }
               return <p className={index === 0 ? "article-lede" : undefined} key={`${article.article.id}-${index}`}>{paragraph}</p>;
             }) : <p className="article-lede">Article body is unavailable.</p>}
+            {story.slug === "the-next-generation-daksh-sagar-gaikwad-from-classrooms-to-a-global-stage" && (
+              <div style={{ margin: "32px 0", padding: "24px 28px", background: "var(--bg-subtle, #f8f8f6)", border: "1px solid var(--border, #e0e0d8)", borderRadius: "4px" }}>
+                <p className="eyebrow" style={{ marginBottom: "8px" }}>Featured Subject Profile</p>
+                <h3 style={{ margin: "0 0 8px" }}>Daksh Sagar Gaikwad</h3>
+                <p style={{ margin: "0 0 16px", fontSize: "0.95rem", color: "var(--text-secondary)" }}>
+                  Co-Founder &amp; Founding Engineer at Cytheia. Student innovator working at the intersection of AI, electronics, and youth-led engineering.
+                </p>
+                <Link href="/people/daksh-sagar-gaikwad" className="button button--dark" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.85rem", padding: "8px 16px" }}>
+                  View Full Profile &amp; Bio <ArrowUpRight size={14} />
+                </Link>
+              </div>
+            )}
             <div className="author-box">
               <div className="author-avatar author-avatar--large">
                 {story.author
@@ -581,9 +593,39 @@ export function ProfilePage({
   const entityRole = (entityData && 'title' in entityData ? entityData.title : null) || (entityData && 'industry' in entityData ? entityData.industry : null) || (isDaksh ? "Co-Founder & Founding Engineer, Cytheia" : company ? "Industry � Location" : "Role � Organization");
   const entityBio = (entityData && 'bio' in entityData ? entityData.bio : null) || (entityData && 'description' in entityData ? entityData.description : null) || (isDaksh ? "Building at the intersection of AI, electronics and youth innovation. Projects and collaborations with IIT Bombay and IIT Delhi." : company ? "Company profile available when authorized entity data is published." : "People profile available when authorized entity data is published.");
 
+  const profileUrl = isDaksh
+    ? "https://www.forbes50.com/people/daksh-sagar-gaikwad"
+    : `https://www.forbes50.com/${type}/${resolvedSlug || ""}`;
 
   return (
     <ForbesShell>
+      <SEO
+        title={`${entityName} � FORBES50`}
+        description={entityBio}
+        url={profileUrl}
+        image={isDaksh ? "https://www.forbes50.com/daksh-sagar-gaikwad-cover.jpg" : undefined}
+        jsonLd={isDaksh ? {
+          "@context": "https://schema.org",
+          "@type": "ProfilePage",
+          "dateCreated": "2026-10-01T00:00:00Z",
+          "dateModified": "2026-10-12T00:00:00Z",
+          "mainEntity": {
+            "@type": "Person",
+            "name": "Daksh Sagar Gaikwad",
+            "jobTitle": "Co-Founder & Founding Engineer",
+            "worksFor": {
+              "@type": "Organization",
+              "name": "Cytheia"
+            },
+            "description": "Student entrepreneur and founding engineer at Cytheia, working at the intersection of artificial intelligence, electronics and youth innovation.",
+            "image": "https://www.forbes50.com/daksh-sagar-gaikwad-cover.jpg",
+            "url": "https://www.forbes50.com/people/daksh-sagar-gaikwad",
+            "sameAs": [
+              "https://www.forbes50.com/article/the-next-generation-daksh-sagar-gaikwad-from-classrooms-to-a-global-stage"
+            ]
+          }
+        } : undefined}
+      />
       <div className="profile-page container-wide">
         <Link href="/" className="back-link">
           <ArrowLeft size={14} /> Back to FORBES50
@@ -648,18 +690,18 @@ export function ProfilePage({
                     </Link>
                   </div>
                   <div className="profile-stories">
-                    {stories.slice(0, 3).map(story => (
+                    <Link href="/article/the-next-generation-daksh-sagar-gaikwad-from-classrooms-to-a-global-stage">
+                      <p className="eyebrow">Cover Story � Entrepreneurship</p>
+                      <h3>The Next Generation: Daksh Sagar Gaikwad � From Classrooms to a Global Stage</h3>
+                      <StoryMeta author="Forbes50 Editorial" date="October 2026" time="Cover Feature" />
+                    </Link>
+                    {stories.filter(s => s.slug !== "the-next-generation-daksh-sagar-gaikwad-from-classrooms-to-a-global-stage").slice(0, 2).map(story => (
                       <Link href={`/article/${story.slug}`} key={story.id}>
                         <p className="eyebrow">{story.category}</p>
                         <h3>{story.title}</h3>
                         <StoryMeta author={story.author} date={story.date} time={story.time} />
                       </Link>
                     ))}
-                    {!stories.length && (
-                      <p style={{ color: "#777", fontSize: 13, paddingTop: 14 }}>
-                        Related stories will appear here when editorial content is published.
-                      </p>
-                    )}
                   </div>
                 </section>
               </>
@@ -922,13 +964,36 @@ export function SearchPage() {
 
 
 export function LicensePage() {
+  const pageUrl = "https://www.forbes50.com/license";
   return (
     <ForbesShell>
+      <SEO
+        title="Content License & Permissions — FORBES50"
+        description="Official content license, permissions policy, trademark notices, and rights holder disclosures for FORBES50."
+        url={pageUrl}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "name": "Content License & Permissions — FORBES50",
+          "url": pageUrl,
+          "description": "Official content license, permissions policy, trademark notices, and rights holder disclosures for FORBES50.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "FORBES50",
+            "url": "https://www.forbes50.com"
+          },
+          "publisher": {
+            "@type": "NewsMediaOrganization",
+            "name": "FORBES50",
+            "url": "https://www.forbes50.com"
+          }
+        }}
+      />
       <div className="container-narrow" style={{ padding: '80px 0 120px' }}>
         <div style={{ borderBottom: '1px solid var(--line)', paddingBottom: 32, marginBottom: 48 }}>
-          <p className="eyebrow">Legal</p>
+          <p className="eyebrow">Legal &amp; Transparency</p>
           <h1 style={{ marginTop: 8 }}>Content License &amp; Permissions</h1>
-          <p style={{ marginTop: 8, color: 'var(--text-muted)' }}>Last updated: 2026</p>
+          <p style={{ marginTop: 8, color: 'var(--text-muted)' }}>Last updated: October 2026</p>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
@@ -1018,6 +1083,13 @@ export function LicensePage() {
             <p style={{ marginTop: 8 }}>forbes50.com</p>
             <p><a href="mailto:permissions@forbes50.com">permissions@forbes50.com</a></p>
             <p><a href="mailto:copyright@forbes50.com">copyright@forbes50.com</a></p>
+          </section>
+
+          <section style={{ borderTop: '1px solid var(--line)', paddingTop: 32 }}>
+            <h2 style={{ marginBottom: 16 }}>12. Editorial Standards &amp; Policies</h2>
+            <p>
+              To learn more about our journalistic standards, fact-checking procedures, and newsroom guidelines, please visit our <a href="/editorial-standards"><strong>Editorial Standards</strong></a> page.
+            </p>
           </section>
 
         </div>

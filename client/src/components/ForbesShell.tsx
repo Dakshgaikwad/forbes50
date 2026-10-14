@@ -319,7 +319,7 @@ export default function ForbesShell({ children }: ForbesShellProps) {
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
               <Link href="/accessibility">Accessibility</Link>
-              <Link href="/content-license">Content License</Link>
+              <Link href="/license">Licensing &amp; Permissions</Link>
             </div>
           </div>
           <div className="footer-newsletter">

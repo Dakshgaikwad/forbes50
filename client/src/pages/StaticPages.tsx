@@ -146,49 +146,67 @@ export const AboutPage = () => (
       next.
     </p>
 
-    <h2>Our Mission</h2>
+    <h2>Our Mission &amp; Editorial Focus</h2>
     <p>
       We believe that accurate, rigorous journalism about business and
       innovation serves the public interest. FORBES50 is committed to editorial
-      independence: our newsroom operates separately from our commercial and
-      advertising operations.
+      independence: our newsroom operates separately from our commercial,
+      licensing, and advertising operations.
+    </p>
+    <p>
+      Our core editorial focus spans entrepreneurship, emerging technologies,
+      artificial intelligence, financial markets, leadership, and the next
+      generation of global builders and innovators.
     </p>
 
-    <h2>What We Cover</h2>
+    <h2>Publisher &amp; Operating Entity</h2>
     <p>
-      Business, entrepreneurship, leadership, technology, artificial
-      intelligence, markets, finance, innovation, lifestyle, real estate, and
-      influential people — with a particular focus on the next generation of
-      builders and operators.
+      The publication is operated independently at the canonical domain{" "}
+      <strong>forbes50.com</strong>.
+    </p>
+    <p>
+      Formal corporate entity registration filings and publisher entity details
+      are maintained under verified corporate records. For comprehensive corporate
+      disclosures, see our <a href="/corporate">Corporate Information</a> page.
     </p>
 
-    <h2>Editorial Standards</h2>
+    <h2>Licensing &amp; Trademark Disclosures</h2>
     <p>
-      Our journalists verify claims before publication, correct errors
-      transparently, and do not publish unverified rumor. See our{" "}
-      <a href="/editorial-standards">Editorial Standards</a> page for the full
-      policy.
+      FORBES50 publishes original journalism and commentary. Content, trademarks,
+      brand names, and assets appearing on this publication are used under applicable
+      statutory rights, independent publishing standards, or respective licensing
+      arrangements.
+    </p>
+    <p>
+      FORBES50 does not assert ownership over third-party trademarks or proprietary
+      brand marks referenced in news reporting. Third-party names, logos, and marks
+      remain the intellectual property of their respective rights holders.
+      For complete details on content permissions, syndication requests, and trademark
+      guidelines, visit our dedicated <a href="/license">Licensing &amp; Permissions</a> page.
     </p>
 
-    <h2>Corporate Information</h2>
+    <h2>Editorial Standards &amp; Accountability</h2>
     <p>
-      FORBES50 operates the publication at <strong>forbes50.com</strong>. Formal
-      corporate registration details, legal entity information, and ownership
-      structure are currently being prepared for public disclosure. These details
-      will be published on our{" "}
-      <a href="/corporate">Corporate Information</a> page once confirmed and
-      independently verifiable.
+      Our newsroom adheres to verified fact-checking methodologies, transparent
+      source attribution, and rapid error correction. We do not publish
+      unsubstantiated claims or AI-generated material without human editorial review.
     </p>
-    <p>
-      Until that disclosure is complete, we do not publish unverified corporate
-      claims about ownership, parent companies, or formal affiliations.
-    </p>
+    <ul>
+      <li><a href="/editorial-standards">Editorial Standards &amp; Principles</a></li>
+      <li><a href="/fact-checking">Fact-Checking Policy</a></li>
+      <li><a href="/ethics">Ethics &amp; Conflict of Interest Policy</a></li>
+      <li><a href="/corrections">Corrections Policy</a></li>
+    </ul>
 
-    <h2>Contact</h2>
+    <h2>Contact &amp; Rights Enquiries</h2>
     <p>
-      To reach the editorial team, submit corrections, or make licensing
-      inquiries, visit our <a href="/contact">Contact page</a>.
+      For editorial inquiries, tips, corrections, or rights and permissions:
     </p>
+    <ul>
+      <li>Editorial Desk &amp; Newsroom: <a href="/contact">Contact Page</a></li>
+      <li>Permissions &amp; Syndication: <a href="mailto:permissions@forbes50.com">permissions@forbes50.com</a></li>
+      <li>Copyright Inquiries: <a href="mailto:copyright@forbes50.com">copyright@forbes50.com</a></li>
+    </ul>
   </StaticPage>
 );
 

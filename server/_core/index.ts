@@ -105,7 +105,7 @@ async function startServer() {
     res.type("text/plain").send(`User-agent: *
 Allow: /
 
-# Private application and administrative routes
+# Private application, admin and sensitive API endpoints
 Disallow: /admin
 Disallow: /editorial-cms
 Disallow: /account
@@ -115,6 +115,30 @@ Disallow: /register
 Disallow: /forgot-password
 Disallow: /api/
 
+# Search and indexing crawlers (Googlebot, Bingbot, Applebot, DuckDuckBot)
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /editorial-cms
+Disallow: /account
+Disallow: /login
+Disallow: /signup
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /api/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /editorial-cms
+Disallow: /account
+Disallow: /login
+Disallow: /signup
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /api/
+
+# Canonical XML Sitemap
 Sitemap: ${siteUrl}/sitemap.xml
 `);
   });
@@ -137,7 +161,7 @@ Sitemap: ${siteUrl}/sitemap.xml
 
     const categories = ["business", "entrepreneurship", "billionaires", "money", "innovation", "technology", "leadership", "lifestyle", "real-estate", "education", "healthcare", "ai", "careers", "politics", "reviews", "lists", "advisor", "digital-assets", "games", "newsletters", "finance", "markets", "startups", "investing", "companies", "culture", "opinion", "interviews"];
     const staticPages = [
-      "", "about", "corporate", "editorial-standards", "fact-checking", "ethics",
+      "", "about", "corporate", "license", "editorial-standards", "fact-checking", "ethics",
       "advertising", "contributors", "contact", "careers", "newsletters",
       "newsroom", "corrections", "content-license", "accessibility",
       "privacy", "terms", "rankings", "search", "people/daksh-sagar-gaikwad"
