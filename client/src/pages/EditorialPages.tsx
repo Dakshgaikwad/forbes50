@@ -691,8 +691,8 @@ export function ProfilePage({
                   </div>
                   <div className="profile-stories">
                     <Link href="/article/the-next-generation-daksh-sagar-gaikwad-from-classrooms-to-a-global-stage">
-                      <p className="eyebrow">Cover Story � Entrepreneurship</p>
-                      <h3>The Next Generation: Daksh Sagar Gaikwad � From Classrooms to a Global Stage</h3>
+                      <p className="eyebrow">Cover Story • Entrepreneurship</p>
+                      <h3>The Next Generation: Daksh Sagar Gaikwad — From Classrooms to a Global Stage</h3>
                       <StoryMeta author="Forbes50 Editorial" date="October 2026" time="Cover Feature" />
                     </Link>
                     {stories.filter(s => s.slug !== "the-next-generation-daksh-sagar-gaikwad-from-classrooms-to-a-global-stage").slice(0, 2).map(story => (
