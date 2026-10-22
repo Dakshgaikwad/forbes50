@@ -108,6 +108,10 @@ function Image({
   src,
   alt,
   className = "",
+  loading = "lazy",
+  decoding = "async",
+  width,
+  height,
   ...props
 }: {
   src: string | null | undefined;
@@ -121,7 +125,15 @@ function Image({
   }
   return (
     <div className={`image-frame ${className}`}>
-      <img src={src} alt={alt} loading="eager" />
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={loading}
+        decoding={decoding}
+        {...props}
+      />
     </div>
   );
 }
@@ -296,7 +308,7 @@ export function ArticlePage() {
             loading="eager"
             decoding="async"
             fetchPriority="high"
-              title={story.title.includes('Daksh Sagar Gaikwad') ? "Daksh Sagar Gaikwad: The Next Generation � From Classrooms to a Global Stage" : undefined}
+              title={story.title.includes('Daksh Sagar Gaikwad') ? "Daksh Sagar Gaikwad: The Next Generation — From Classrooms to a Global Stage" : undefined}
           />
           {article.article.imageCaption && <p className="image-caption">{article.article.imageCaption}</p>}
         </div>

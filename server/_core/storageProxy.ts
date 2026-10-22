@@ -44,7 +44,7 @@ export function registerStorageProxy(app: Express) {
         return;
       }
 
-      res.set("Cache-Control", "public, max-age=3600");
+      res.set("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
       res.redirect(307, url);
     } catch (err) {
       // Generic error response to client, stack trace kept server-side only

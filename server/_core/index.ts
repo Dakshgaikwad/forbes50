@@ -78,8 +78,11 @@ async function startServer() {
   app.use((_req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    res.setHeader("X-XSS-Protection", "0");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+    res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+    res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
     if (process.env.NODE_ENV === "production" || ENV.isProduction) {
       // HSTS enabled for 1 year with includeSubDomains; preload omitted until verified across all subdomains
       res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
@@ -141,6 +144,70 @@ Disallow: /api/
 # Canonical XML Sitemap
 Sitemap: ${siteUrl}/sitemap.xml
 `);
+  });
+
+  // llms.txt standard (Markdown summary of site & primary public entry points for AI assistants)
+  app.get("/llms.txt", (_req, res) => {
+    const siteUrl = ENV.siteUrl || "https://www.forbes50.com";
+    res.type("text/plain; charset=utf-8").send(`# FORBES50
+> FORBES50 is an independent international digital publication delivering reporting, analysis, and executive profiles on the companies, people, and innovations shaping the global economy.
+
+Independent business and media publication covering artificial intelligence, semiconductor hardware, capital markets, startups, and executive leadership.
+
+## Primary Sections
+- [Homepage](${siteUrl}/): The daily global business briefing and leading editorial investigations.
+- [Technology](${siteUrl}/technology): Reporting on AI infrastructure, enterprise software, semiconductors, and cybersecurity.
+- [Business](${siteUrl}/business): Corporate strategy, governance, mergers, and global trade.
+- [Markets](${siteUrl}/markets): Financial markets, macroeconomic trends, and monetary policy.
+- [Innovation](${siteUrl}/innovation): Breakthrough technologies and applied science.
+- [Rankings](${siteUrl}/rankings): Comprehensive annual indices of corporate leaders and innovators.
+
+## Transparency & Governance
+- [About FORBES50](${siteUrl}/about): Masthead, corporate identity, and editorial charter.
+- [Editorial Standards](${siteUrl}/editorial-standards): Verification procedures, sourcing protocols, and ethics policies.
+- [Fact-Checking Policy](${siteUrl}/fact-checking): Fact verification protocols and primary document analysis.
+- [Corrections Policy](${siteUrl}/corrections): Clarification and transparency workflow.
+- [XML Sitemap](${siteUrl}/sitemap.xml): Machine-readable index of published articles and pages.
+`);
+  });
+
+  // ARD (Agentic Resource Discovery) ai-catalog.json
+  app.get(["/.well-known/ai-catalog.json", "/ai-catalog.json"], (_req, res) => {
+    const siteUrl = ENV.siteUrl || "https://www.forbes50.com";
+    res.type("application/json; charset=utf-8").send(JSON.stringify({
+      "$schema": "https://agenticresourcediscovery.org/schemas/ai-catalog.schema.json",
+      "specVersion": "1.0",
+      "host": {
+        "displayName": "FORBES50",
+        "documentationUrl": `${siteUrl}/about`
+      },
+      "entries": [
+        {
+          "identifier": "urn:air:forbes50:sitemap",
+          "displayName": "FORBES50 Editorial Index",
+          "type": "application/xml",
+          "url": `${siteUrl}/sitemap.xml`,
+          "description": "Canonical XML sitemap containing all published articles, author profiles, and corporate pages.",
+          "representativeQueries": [
+            "Find latest business reporting from FORBES50",
+            "Browse published articles on technology and AI",
+            "Look up executive profiles and corporate rankings"
+          ]
+        },
+        {
+          "identifier": "urn:air:forbes50:llms",
+          "displayName": "FORBES50 LLMs Summary",
+          "type": "text/plain",
+          "url": `${siteUrl}/llms.txt`,
+          "description": "Structured Markdown summary of FORBES50 editorial coverage, masthead, and transparency policies.",
+          "representativeQueries": [
+            "What is FORBES50?",
+            "Editorial standards and fact-checking policy of FORBES50",
+            "Contact and masthead information for FORBES50"
+          ]
+        }
+      ]
+    }, null, 2));
   });
 
   app.get("/sitemap.xml", async (_req, res) => {

@@ -27,10 +27,20 @@ function Image({
   src,
   alt,
   className = "",
+  width,
+  height,
+  loading = "lazy",
+  decoding = "async",
+  fetchPriority,
 }: {
   src: string | null | undefined;
   alt: string;
   className?: string;
+  width?: number | string;
+  height?: number | string;
+  loading?: "eager" | "lazy";
+  decoding?: "async" | "sync" | "auto";
+  fetchPriority?: "high" | "low" | "auto";
 }) {
   if (!src) {
     return (
@@ -39,7 +49,15 @@ function Image({
   }
   return (
     <div className={`image-frame ${className}`}>
-      <img src={src} alt={alt} loading="eager" />
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={loading}
+        decoding={decoding}
+        fetchPriority={fetchPriority}
+      />
     </div>
   );
 }
@@ -146,8 +164,12 @@ export default function Home() {
           <Link href={`/article/${lead.slug}`} className="hero-story">
             <Image
               src={lead.image}
-              alt="Close-up of a semiconductor chip"
+              alt={lead.title}
               className="hero-story__image"
+              width={800}
+              height={1000}
+              loading="eager"
+              fetchPriority="high"
             />
             <div className="hero-story__copy">
               <p className="eyebrow">{lead.category}</p>
@@ -163,7 +185,7 @@ export default function Home() {
                 className="supporting-story"
                 key={story.id}
               >
-                <Image src={story.image} alt="" />
+                <Image src={story.image} alt={story.title} width={136} height={98} />
                 <div>
                   <p className="eyebrow">{story?.category}</p>
                   <h3>{story?.title}</h3>
@@ -220,7 +242,9 @@ export default function Home() {
               <Link href={`/article/${latestFeature?.slug}`}>
                 <Image
                   src={latestFeature?.image}
-                  alt="Executive portrait for a business profile"
+                  alt={latestFeature?.title || ""}
+                  width={400}
+                  height={260}
                 />
                 <div className="latest-feature__copy">
                   <p className="eyebrow">{latestFeature?.category}</p>
@@ -234,7 +258,7 @@ export default function Home() {
                   key={story.id}
                   className="latest-row"
                 >
-                  <Image src={story.image} alt="" />
+                  <Image src={story.image} alt={story.title} width={108} height={77} />
                   <div>
                     <p className="eyebrow">{story?.category}</p>
                     <h3>{story?.title}</h3>
@@ -358,7 +382,7 @@ function EditorialSection({
       </div>
       <div className="editorial-section__grid">
         <Link href={`/article/${featured.slug}`} className="editorial-feature">
-          <Image src={featured.image} alt="" />
+          <Image src={featured.image} alt={featured.title} width={400} height={226} />
           <div>
             <p className="eyebrow">{featured.category}</p>
             <h3>{featured.title}</h3>

@@ -61,7 +61,23 @@ export function serveStatic(app: Express) {
     );
   }
 
-  app.use(express.static(distPath, { index: false }));
+  app.use(
+    express.static(distPath, {
+      index: false,
+      setHeaders: (res, filePath) => {
+        if (filePath.includes(`${path.sep}assets${path.sep}`) || filePath.includes("/assets/")) {
+          // Content-hashed bundle assets (JS, CSS) — immutable 1 year
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else if (/\.(jpg|jpeg|png|webp|avif|ico|svg|woff2?)$/i.test(filePath)) {
+          // Media and fonts — 7 days with revalidation
+          res.setHeader("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
+        } else {
+          // Other static files — 1 day
+          res.setHeader("Cache-Control", "public, max-age=86400");
+        }
+      },
+    })
+  );
 
   // fall through to index.html if the file doesn't exist, injecting dynamic route metadata
   app.use("*", async (req, res, next) => {
@@ -69,6 +85,7 @@ export function serveStatic(app: Express) {
     try {
       const rawHtml = await fs.promises.readFile(indexPath, "utf-8");
       const page = await injectRouteMetadata(rawHtml, req.originalUrl || req.url || "/");
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
       res.status(200).set({ "Content-Type": "text/html" }).end(page);
     } catch (e) {
       next(e);
