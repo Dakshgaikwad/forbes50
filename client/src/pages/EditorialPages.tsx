@@ -104,6 +104,34 @@ function StoryMeta({
     </div>
   );
 }
+function getResponsiveImageProps(src: string | null | undefined, targetWidth?: number | string) {
+  if (!src) return { src: "", srcSet: undefined, sizes: undefined };
+
+  if (src.includes("imageio.forbes.com")) {
+    const cleanUrl = src.replace(/[?&]format=\w+/g, "").replace(/[?&]width=\d+/g, "");
+    const separator = cleanUrl.includes("?") ? "&" : "?";
+    
+    const srcSet = [
+      `${cleanUrl}${separator}width=360&format=webp 360w`,
+      `${cleanUrl}${separator}width=480&format=webp 480w`,
+      `${cleanUrl}${separator}width=720&format=webp 720w`,
+      `${cleanUrl}${separator}width=960&format=webp 960w`,
+      `${cleanUrl}${separator}width=1200&format=webp 1200w`
+    ].join(", ");
+
+    const defaultWidth = typeof targetWidth === "number" ? targetWidth : 800;
+    const optimalSrc = `${cleanUrl}${separator}width=${defaultWidth}&format=webp`;
+
+    return {
+      src: optimalSrc,
+      srcSet,
+      sizes: "(max-width: 768px) 100vw, (max-width: 1200px) 70vw, 900px"
+    };
+  }
+
+  return { src, srcSet: undefined, sizes: undefined };
+}
+
 function Image({
   src,
   alt,
@@ -112,21 +140,28 @@ function Image({
   decoding = "async",
   width,
   height,
+  sizes: customSizes,
   ...props
 }: {
   src: string | null | undefined;
   alt: string;
   className?: string;
+  sizes?: string;
 } & React.ImgHTMLAttributes<HTMLImageElement>) {
   if (!src) {
     return (
       <div className={`image-frame ${className}`} style={{ background: 'var(--line)' }}></div>
     );
   }
+
+  const { src: optimizedSrc, srcSet, sizes: defaultSizes } = getResponsiveImageProps(src, width);
+
   return (
     <div className={`image-frame ${className}`}>
       <img
-        src={src}
+        src={optimizedSrc}
+        srcSet={srcSet}
+        sizes={customSizes || defaultSizes}
         alt={alt}
         width={width}
         height={height}

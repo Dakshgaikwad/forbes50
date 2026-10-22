@@ -175,32 +175,31 @@ Independent business and media publication covering artificial intelligence, sem
   app.get(["/.well-known/ai-catalog.json", "/ai-catalog.json"], (_req, res) => {
     const siteUrl = ENV.siteUrl || "https://www.forbes50.com";
     res.type("application/json; charset=utf-8").send(JSON.stringify({
-      "$schema": "https://agenticresourcediscovery.org/schemas/ai-catalog.schema.json",
-      "specVersion": "1.0",
-      "host": {
-        "displayName": "FORBES50",
-        "documentationUrl": `${siteUrl}/about`
+      specVersion: "1.0",
+      host: {
+        displayName: "FORBES50",
+        documentationUrl: `${siteUrl}/about`
       },
-      "entries": [
+      entries: [
         {
-          "identifier": "urn:air:forbes50:sitemap",
-          "displayName": "FORBES50 Editorial Index",
-          "type": "application/xml",
-          "url": `${siteUrl}/sitemap.xml`,
-          "description": "Canonical XML sitemap containing all published articles, author profiles, and corporate pages.",
-          "representativeQueries": [
+          identifier: "urn:air:forbes50:content:sitemap",
+          displayName: "FORBES50 Editorial Index",
+          type: "application/xml",
+          url: `${siteUrl}/sitemap.xml`,
+          description: "Canonical XML sitemap containing all published articles, author profiles, and corporate pages.",
+          representativeQueries: [
             "Find latest business reporting from FORBES50",
             "Browse published articles on technology and AI",
             "Look up executive profiles and corporate rankings"
           ]
         },
         {
-          "identifier": "urn:air:forbes50:llms",
-          "displayName": "FORBES50 LLMs Summary",
-          "type": "text/plain",
-          "url": `${siteUrl}/llms.txt`,
-          "description": "Structured Markdown summary of FORBES50 editorial coverage, masthead, and transparency policies.",
-          "representativeQueries": [
+          identifier: "urn:air:forbes50:content:llms",
+          displayName: "FORBES50 LLMs Summary",
+          type: "text/plain",
+          url: `${siteUrl}/llms.txt`,
+          description: "Structured Markdown summary of FORBES50 editorial coverage, masthead, and transparency policies.",
+          representativeQueries: [
             "What is FORBES50?",
             "Editorial standards and fact-checking policy of FORBES50",
             "Contact and masthead information for FORBES50"

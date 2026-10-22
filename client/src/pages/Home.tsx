@@ -1,4 +1,4 @@
-﻿import {
+import {
   ArrowUpRight,
   Bookmark,
   ChevronRight,
@@ -23,6 +23,36 @@ type Story = {
   image: string;
 };
 
+function getResponsiveImageProps(src: string | null | undefined, targetWidth?: number | string) {
+  if (!src) return { src: "", srcSet: undefined, sizes: undefined };
+
+  // Forbes Fastly IO image transformation support
+  if (src.includes("imageio.forbes.com")) {
+    const cleanUrl = src.replace(/[?&]format=\w+/g, "").replace(/[?&]width=\d+/g, "");
+    const separator = cleanUrl.includes("?") ? "&" : "?";
+    
+    // Generate WebP srcset variants
+    const srcSet = [
+      `${cleanUrl}${separator}width=360&format=webp 360w`,
+      `${cleanUrl}${separator}width=480&format=webp 480w`,
+      `${cleanUrl}${separator}width=720&format=webp 720w`,
+      `${cleanUrl}${separator}width=960&format=webp 960w`,
+      `${cleanUrl}${separator}width=1200&format=webp 1200w`
+    ].join(", ");
+
+    const defaultWidth = typeof targetWidth === "number" ? targetWidth : 800;
+    const optimalSrc = `${cleanUrl}${separator}width=${defaultWidth}&format=webp`;
+
+    return {
+      src: optimalSrc,
+      srcSet,
+      sizes: "(max-width: 768px) 100vw, (max-width: 1200px) 60vw, 800px"
+    };
+  }
+
+  return { src, srcSet: undefined, sizes: undefined };
+}
+
 function Image({
   src,
   alt,
@@ -32,6 +62,7 @@ function Image({
   loading = "lazy",
   decoding = "async",
   fetchPriority,
+  sizes: customSizes,
 }: {
   src: string | null | undefined;
   alt: string;
@@ -41,16 +72,22 @@ function Image({
   loading?: "eager" | "lazy";
   decoding?: "async" | "sync" | "auto";
   fetchPriority?: "high" | "low" | "auto";
+  sizes?: string;
 }) {
   if (!src) {
     return (
       <div className={`image-frame ${className}`} style={{ background: 'var(--line)' }}></div>
     );
   }
+
+  const { src: optimizedSrc, srcSet, sizes: defaultSizes } = getResponsiveImageProps(src, width);
+
   return (
     <div className={`image-frame ${className}`}>
       <img
-        src={src}
+        src={optimizedSrc}
+        srcSet={srcSet}
+        sizes={customSizes || defaultSizes}
         alt={alt}
         width={width}
         height={height}
@@ -170,6 +207,7 @@ export default function Home() {
               height={1000}
               loading="eager"
               fetchPriority="high"
+              sizes="(max-width: 768px) 100vw, (max-width: 1100px) 700px, 800px"
             />
             <div className="hero-story__copy">
               <p className="eyebrow">{lead.category}</p>
@@ -185,7 +223,7 @@ export default function Home() {
                 className="supporting-story"
                 key={story.id}
               >
-                <Image src={story.image} alt={story.title} width={136} height={98} />
+                <Image src={story.image} alt={story.title} width={136} height={98} sizes="(max-width: 768px) 112px, 136px" />
                 <div>
                   <p className="eyebrow">{story?.category}</p>
                   <h3>{story?.title}</h3>

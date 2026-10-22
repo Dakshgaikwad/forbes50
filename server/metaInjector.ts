@@ -140,6 +140,29 @@ export async function injectRouteMetadata(rawHtml: string, urlPath: string): Pro
     }
   }
 
+  // Match homepage /
+  if (cleanPath === "" || cleanPath === "/") {
+    try {
+      const latestArticles = await db.listPublishedArticles(1);
+      if (latestArticles && latestArticles.length > 0) {
+        const topItem = latestArticles[0];
+        let heroUrl = topItem.heroMedia?.url;
+        if (heroUrl) {
+          if (heroUrl.includes("imageio.forbes.com")) {
+            const cleanUrl = heroUrl.replace(/[?&]format=\w+/g, "").replace(/[?&]width=\d+/g, "");
+            const sep = cleanUrl.includes("?") ? "&" : "?";
+            const preloadTag = `    <link rel="preload" as="image" href="${cleanUrl}${sep}width=480&amp;format=webp" imagesrcset="${cleanUrl}${sep}width=360&amp;format=webp 360w, ${cleanUrl}${sep}width=480&amp;format=webp 480w, ${cleanUrl}${sep}width=720&amp;format=webp 720w, ${cleanUrl}${sep}width=960&amp;format=webp 960w" imagesizes="(max-width: 768px) 100vw, (max-width: 1100px) 700px, 800px" fetchpriority="high" />`;
+            if (rawHtml.includes("</head>")) {
+              return rawHtml.replace("</head>", `${preloadTag}\n  </head>`);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error("[metaInjector] Homepage lookup failed:", err);
+    }
+  }
+
   // Return rawHtml unmodified if not a special route
   return rawHtml;
 }
